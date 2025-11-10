@@ -1,4 +1,5 @@
 import { PrismaClient, RoleType, PermissionScope, BranchType, UserStatus } from '../lib/generated/prisma';
+import { createAdminClient } from '../lib/supabase/admin';
 
 const prisma = new PrismaClient();
 
@@ -286,12 +287,47 @@ async function seedBranches() {
 async function seedSuperAdmin() {
   console.log('👤 Seeding super admin user...');
 
-  // Create user
+  const ADMIN_EMAIL = 'admin@repairshop.com';
+  const ADMIN_PASSWORD = 'Admin123!'; // Strong default password
+
+  // Create admin user in Supabase Auth first
+  const supabase = createAdminClient();
+
+  // Check if auth user already exists
+  const { data: existingAuthUsers } = await supabase.auth.admin.listUsers();
+  const existingAuthUser = existingAuthUsers.users.find(u => u.email === ADMIN_EMAIL);
+
+  let authUserId: string;
+
+  if (existingAuthUser) {
+    console.log('ℹ️  Auth user already exists, using existing ID');
+    authUserId = existingAuthUser.id;
+  } else {
+    // Create new auth user
+    const { data: authData, error: authError } = await supabase.auth.admin.createUser({
+      email: ADMIN_EMAIL,
+      password: ADMIN_PASSWORD,
+      email_confirm: true,
+      user_metadata: {
+        full_name: 'Super Administrator',
+      },
+    });
+
+    if (authError || !authData.user) {
+      throw new Error(`Failed to create auth user: ${authError?.message}`);
+    }
+
+    authUserId = authData.user.id;
+    console.log('✅ Supabase Auth user created');
+  }
+
+  // Create user in database
   const user = await prisma.user.upsert({
-    where: { email: 'admin@repairshop.com' },
+    where: { email: ADMIN_EMAIL },
     update: {},
     create: {
-      email: 'admin@repairshop.com',
+      id: authUserId, // Use Supabase auth user ID
+      email: ADMIN_EMAIL,
     },
   });
 
@@ -341,8 +377,10 @@ async function seedSuperAdmin() {
     },
   });
 
-  console.log('✅ Super admin user created:', user.email);
-  console.log('   Password will be set via Supabase Auth');
+  console.log('✅ Super admin user created');
+  console.log('📧 Email:', ADMIN_EMAIL);
+  console.log('🔑 Password:', ADMIN_PASSWORD);
+  console.log('⚠️  Please change this password after first login!');
 }
 
 async function main() {

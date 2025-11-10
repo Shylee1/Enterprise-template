@@ -8,6 +8,7 @@ import { checkPermission, canAccessBranch } from '@/lib/rbac';
 import { getCurrentUser } from '@/features/auth/utils';
 import { PermissionScope } from '@/lib/generated/prisma';
 import { prisma } from '@/lib/prisma';
+import { validatePasswordStrength } from '@/lib/utils/password';
 import type { ActionResult } from '@/features/auth/types';
 
 export async function createUserAction(data: any): Promise<ActionResult> {
@@ -34,6 +35,15 @@ export async function createUserAction(data: any): Promise<ActionResult> {
     }
 
     const { email, password, fullName, phone, branchId, roleIds, status } = validation.data;
+
+    // Validate password strength
+    const passwordValidation = validatePasswordStrength(password);
+    if (!passwordValidation.isValid) {
+      return {
+        success: false,
+        error: passwordValidation.error || 'Password does not meet security requirements',
+      };
+    }
 
     // Check if branch exists and is accessible BEFORE creating auth user
     const hasAccessToBranch = await canAccessBranch(branchId);

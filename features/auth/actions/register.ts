@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { RoleType, UserStatus } from '@/lib/generated/prisma';
 import { registerSchema, type RegisterInput } from '@/lib/validation/auth.schema';
+import { validatePasswordStrength } from '@/lib/utils/password';
 import type { ActionResult } from '../types';
 
 export async function register(data: RegisterInput): Promise<ActionResult> {
@@ -21,6 +22,15 @@ export async function register(data: RegisterInput): Promise<ActionResult> {
   }
 
   const { email, password, fullName, phone, branchId } = validation.data;
+
+  // Validate password strength
+  const passwordValidation = validatePasswordStrength(password);
+  if (!passwordValidation.isValid) {
+    return {
+      success: false,
+      error: passwordValidation.error || 'Password does not meet security requirements',
+    };
+  }
 
   try {
     const supabase = await createClient();
