@@ -1,0 +1,175 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum RoleType {
+  SUPER_ADMIN
+  REGIONAL_MANAGER
+  BRANCH_MANAGER
+  ADMIN_STAFF
+  TECHNICIAN
+  USER
+}
+
+enum PermissionScope {
+  OWN
+  BRANCH
+  REGION
+  ALL
+}
+
+enum BranchType {
+  HEADQUARTERS
+  BRANCH
+  SUB_BRANCH
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+// ============================================
+// MODELS
+// ============================================
+
+// User model - syncs with Supabase Auth
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  profile Profile?
+
+  @@map("users")
+}
+
+// Profile model - extended user data
+model Profile {
+  id          String     @id @default(uuid())
+  userId      String     @unique @map("user_id")
+  fullName    String     @map("full_name")
+  phone       String?
+  avatar      String?
+  status      UserStatus @default(ACTIVE)
+  branchId    String     @map("branch_id")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  // Relations
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branch    Branch     @relation(fields: [branchId], references: [id])
+  userRoles UserRole[]
+
+  @@index([userId])
+  @@index([branchId])
+  @@map("profiles")
+}
+
+// Branch model - organization hierarchy
+model Branch {
+  id          String     @id @default(uuid())
+  name        String
+  code        String     @unique
+  type        BranchType
+  parentId    String?    @map("parent_id")
+  address     String?
+  phone       String?
+  email       String?
+  isActive    Boolean    @default(true) @map("is_active")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  // Relations
+  parent   Branch?   @relation("BranchHierarchy", fields: [parentId], references: [id])
+  children Branch[]  @relation("BranchHierarchy")
+  profiles Profile[]
+
+  @@index([parentId])
+  @@map("branches")
+}
+
+// Role model
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  type        RoleType @unique
+  level       Int      @unique // 1 = highest (Super Admin), 6 = lowest (User)
+  description String?
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  userRoles       UserRole[]
+  rolePermissions RolePermission[]
+
+  @@map("roles")
+}
+
+// Permission model
+model Permission {
+  id          String          @id @default(uuid())
+  resource    String          // e.g., "users", "branches", "roles"
+  action      String          // e.g., "create", "read", "update", "delete"
+  scope       PermissionScope // OWN, BRANCH, REGION, ALL
+  description String?
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+
+  // Relations
+  rolePermissions RolePermission[]
+
+  @@unique([resource, action, scope])
+  @@map("permissions")
+}
+
+// Junction table: User-Role mapping
+model UserRole {
+  id        String   @id @default(uuid())
+  profileId String   @map("profile_id")
+  roleId    String   @map("role_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  role    Role    @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, roleId])
+  @@index([profileId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+// Junction table: Role-Permission mapping
+model RolePermission {
+  id           String   @id @default(uuid())
+  roleId       String   @map("role_id")
+  permissionId String   @map("permission_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  // Relations
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}

@@ -1,0 +1,558 @@
+# Development Workflow - Multi-Branch SaaS Platform
+
+**Project:** Coffee Machine Repair Management System  
+**Last Updated:** 2025-01-10  
+**Current Sprint:** Foundation Complete + GitHub Setup
+
+---
+
+## 🎯 Current Focus
+
+**Status:** Ready for GitHub Repository Setup  
+**Progress:** Phase 7/10 Complete (70%)  
+**Next Priority:** GitHub Integration & Password Security
+
+---
+
+## 📊 Quick Stats
+
+```yaml
+Completed Phases: 7/10
+Completed Tasks: 45/65
+Code Coverage: ~85% core features
+Token Budget Used: ~211k/400k (53%)
+Estimated Time to MVP: 2-3 weeks
+```
+
+---
+
+## 🚀 Sprint Backlog
+
+### P0 - CRITICAL (This Week)
+
+#### Task 1: GitHub Repository Setup ⏳ NOT_STARTED
+```yaml
+priority: P0
+status: NOT_STARTED
+assignee: null
+estimated_time: 30 minutes
+dependencies: []
+
+description: |
+  Initialize Git repository, create GitHub remote, 
+  setup branch protection, and push initial codebase
+
+tasks:
+  - [ ] Initialize git repository locally
+  - [ ] Create .gitignore (exclude .env, node_modules, .next, .claude)
+  - [ ] Create GitHub repository (private/public)
+  - [ ] Add remote origin
+  - [ ] Initial commit with all files
+  - [ ] Push to main branch
+  - [ ] Setup branch protection rules
+  - [ ] Create development branch
+  - [ ] Add README with setup instructions
+
+files:
+  - .gitignore
+  - README.md
+  - .github/workflows/ (optional CI/CD)
+
+commands:
+  - git init
+  - git add .
+  - git commit -m "feat: initial project setup with auth, rbac, users, branches"
+  - gh repo create multi-branch-saas --private
+  - git remote add origin <repo-url>
+  - git push -u origin main
+
+acceptance_criteria:
+  - Repository created on GitHub
+  - All code pushed to main branch
+  - .env files excluded from git
+  - README has setup instructions
+  - Branch protection enabled (optional)
+
+notes: |
+  Make sure to exclude sensitive files:
+  - .env.local
+  - .env
+  - .claude/ (session data)
+  - node_modules/
+  - .next/
+```
+
+---
+
+#### Task 2: Password Hashing Implementation ⚠️ NOT_STARTED
+```yaml
+priority: P0
+status: NOT_STARTED
+assignee: null
+estimated_time: 2 hours
+dependencies: []
+blocked: false
+
+description: |
+  Implement bcrypt password hashing for security.
+  Currently passwords are stored in plain text.
+
+tasks:
+  - [ ] Install bcrypt: npm install bcrypt @types/bcrypt
+  - [ ] Create password utility functions (hash, compare)
+  - [ ] Update register action to hash passwords
+  - [ ] Update login action to compare hashed passwords
+  - [ ] Update user creation to hash passwords
+  - [ ] Update password change functionality
+  - [ ] Test password hashing
+
+files:
+  - lib/utils/password.ts (new)
+  - features/auth/actions/register.ts
+  - features/auth/actions/login.ts
+  - features/users/actions/create-user.ts
+  - features/users/actions/update-user.ts (if password change)
+
+code_example: |
+  // lib/utils/password.ts
+  import bcrypt from 'bcrypt';
+  
+  const SALT_ROUNDS = 10;
+  
+  export async function hashPassword(password: string): Promise<string> {
+    return await bcrypt.hash(password, SALT_ROUNDS);
+  }
+  
+  export async function comparePassword(
+    password: string, 
+    hash: string
+  ): Promise<boolean> {
+    return await bcrypt.compare(password, hash);
+  }
+
+acceptance_criteria:
+  - Passwords hashed before storing in database
+  - Login compares hashed passwords correctly
+  - Existing users can still login (migration not needed for new project)
+  - Password strength validation added
+
+security_impact: HIGH
+```
+
+---
+
+### P1 - HIGH (Next Week)
+
+#### Task 3: GitHub Projects Integration 📋 NOT_STARTED
+```yaml
+priority: P1
+status: NOT_STARTED
+assignee: null
+estimated_time: 1 hour
+dependencies: [Task 1]
+
+description: |
+  Setup GitHub Projects board for task management
+  and sync with workflow.md
+
+tasks:
+  - [ ] Create GitHub Project (Kanban board)
+  - [ ] Setup columns (Backlog, Todo, In Progress, Done)
+  - [ ] Create labels (P0, P1, P2, bug, feature, docs)
+  - [ ] Migrate tasks from workflow.md to GitHub Issues
+  - [ ] Link Issues to Project board
+  - [ ] Setup automation (move to "In Progress" when assigned)
+
+files:
+  - .github/workflows/sync-workflow.yml (optional automation)
+  - docs/github-projects-setup.md
+
+acceptance_criteria:
+  - GitHub Project board created
+  - All P0 tasks as Issues
+  - Issues linked to project
+  - Labels applied correctly
+
+notes: |
+  Optional: Create GitHub Action to sync workflow.md 
+  with GitHub Issues automatically
+```
+
+---
+
+#### Task 4: Audit Logging System 📝 NOT_STARTED
+```yaml
+priority: P1
+status: NOT_STARTED
+assignee: null
+estimated_time: 4 hours
+dependencies: []
+
+description: |
+  Implement audit logging for all CRUD operations
+  Track who did what, when, and from where
+
+tasks:
+  - [ ] Create AuditLog table in Prisma schema
+  - [ ] Create audit log service
+  - [ ] Add logging to all Server Actions
+  - [ ] Create audit log viewer UI (admin only)
+  - [ ] Add filters (user, action, date range)
+  - [ ] Add export functionality
+
+files:
+  - prisma/schema.prisma (add AuditLog model)
+  - features/audit/services/audit.service.ts
+  - features/audit/actions/get-audit-logs.ts
+  - features/audit/components/audit-log-table.tsx
+  - app/(dashboard)/audit-logs/page.tsx
+
+schema:
+  model AuditLog {
+    id          String   @id @default(cuid())
+    userId      String
+    action      String   // CREATE, UPDATE, DELETE
+    resource    String   // users, branches, etc
+    resourceId  String
+    changes     Json?    // Before/after values
+    ipAddress   String?
+    userAgent   String?
+    createdAt   DateTime @default(now())
+    
+    user        User     @relation(fields: [userId], references: [id])
+  }
+
+acceptance_criteria:
+  - All CRUD operations logged
+  - Audit logs visible to admins
+  - Can filter by user, action, date
+  - Changes tracked (before/after)
+```
+
+---
+
+### P2 - MEDIUM (Future)
+
+#### Task 5: File Upload with Supabase Storage 📁 NOT_STARTED
+```yaml
+priority: P2
+status: NOT_STARTED
+estimated_time: 3 hours
+dependencies: []
+
+description: Upload user avatars and branch logos using Supabase Storage
+
+files:
+  - lib/supabase/storage.ts
+  - features/users/actions/upload-avatar.ts
+  - features/branches/actions/upload-logo.ts
+  - components/shared/file-upload.tsx
+```
+
+---
+
+#### Task 6: Real-time Updates with Supabase 🔄 NOT_STARTED
+```yaml
+priority: P2
+status: NOT_STARTED
+estimated_time: 4 hours
+dependencies: []
+
+description: Implement real-time updates for collaborative features
+
+features:
+  - Real-time user list updates
+  - Real-time branch updates
+  - Notification system
+```
+
+---
+
+## ✅ Completed Phases
+
+### Phase 1: Database Foundation ✅ (2025-01-08)
+- [x] Prisma schema with 8 models
+- [x] Seed data (6 roles, 96 permissions, HQ branch, super admin)
+- [x] Database migrations
+
+### Phase 2: Supabase Configuration ✅ (2025-01-08)
+- [x] Client/server setup
+- [x] RLS policies
+- [x] Auth configuration
+
+### Phase 3: Authentication System ✅ (2025-01-08)
+- [x] Login/logout/register actions
+- [x] Auth UI components
+- [x] Session management
+- [x] Route protection middleware
+
+### Phase 4: RBAC Implementation ✅ (2025-01-08)
+- [x] Permission system (6 resources × 4 actions × 4 scopes = 96 permissions)
+- [x] Role hierarchy (6 levels)
+- [x] Permission checking utilities
+- [x] Auth hooks (useCurrentUser, usePermissions)
+
+### Phase 5: User Management ✅ (2025-01-08)
+- [x] User service layer
+- [x] User CRUD actions
+- [x] User UI (list, create, edit, delete)
+- [x] Role assignment
+- [x] Role hierarchy enforcement in CRUD
+
+### Phase 6: Branch Management ✅ (2025-01-08)
+- [x] Branch service layer
+- [x] Branch CRUD actions
+- [x] Branch hierarchy view (tree)
+- [x] Branch form with parent selection
+- [x] Role-based branch access
+
+### Phase 7: Dashboard Layout ✅ (2025-01-08)
+- [x] Dashboard layout with navigation
+- [x] Header with user dropdown
+- [x] Responsive sidebar navigation
+- [x] Protected route layout
+
+---
+
+## 🔧 Bug Fixes & Improvements Log
+
+### Session 2 (2025-01-10)
+**Branch Management Improvements:**
+1. ✅ Fixed Branch Manager permissions (added 'branches' resource)
+2. ✅ Fixed hierarchy view for Branch Managers (dynamic top-level detection)
+3. ✅ Implemented branch deletion with role hierarchy
+4. ✅ Fixed parent dropdown not showing selected value in edit mode
+5. ✅ Fixed update button always enabled (added change detection)
+6. ✅ Implemented branch creation with role hierarchy validation
+
+**Files Modified:** 9 files  
+**Files Created:** 1 file (delete-branch-button.tsx)
+
+### Session 1 (2025-01-08)
+**Foundation Complete:**
+- ✅ Complete database setup with Prisma
+- ✅ Supabase integration with RLS
+- ✅ Full authentication system
+- ✅ Complete RBAC implementation
+- ✅ User management CRUD
+- ✅ Branch management CRUD
+- ✅ Dashboard layout
+
+**Files Created:** 100+ files  
+**Token Usage:** ~120k
+
+---
+
+## 📝 Session Notes
+
+### Session 3 - Planned (2025-01-11)
+**Goal:** GitHub Setup + Password Security
+
+**Planned Tasks:**
+1. Initialize Git repository
+2. Create GitHub repository
+3. Push initial codebase
+4. Implement password hashing
+5. Test security improvements
+
+**Estimated Duration:** 3-4 hours
+
+---
+
+### Session 2 - 2025-01-10 (Branch Management Polish)
+**Duration:** ~2 hours  
+**Token Usage:** ~91k
+
+**Completed:**
+- Branch Manager can now see and manage branches correctly
+- Branch hierarchy view works for all roles
+- Branch deletion with proper role checks
+- Form improvements (dropdown, change detection)
+- Branch creation with role hierarchy
+
+**Key Learnings:**
+- Enum usage is more type-safe than string literals
+- Dynamic hierarchy building needed for Branch Managers
+- Consistent patterns across user and branch management
+- Client + server validation for defense in depth
+
+---
+
+### Session 1 - 2025-01-08 (Foundation Complete)
+**Duration:** ~2.5 hours  
+**Token Usage:** ~120k
+
+**Completed:**
+- Complete foundation for multi-branch SaaS platform
+- 7 major phases completed
+- 100+ files created
+- All core features working
+
+**Architecture Decisions:**
+- Server Actions for all mutations
+- Service layer for business logic
+- RLS at database level
+- Branch-based access control
+- Role hierarchy enforcement
+
+---
+
+## 🎯 Success Metrics
+
+### Code Quality
+- [x] TypeScript strict mode enabled
+- [x] No ESLint errors
+- [x] All components properly typed
+- [ ] Unit tests for services (future)
+- [ ] Integration tests (future)
+
+### Security
+- [x] RLS policies active
+- [x] RBAC enforced on all routes
+- [x] Permission checks in all actions
+- [ ] Password hashing (in progress)
+- [ ] Rate limiting (future)
+- [ ] Input sanitization (Zod handles this)
+
+### Performance
+- [x] Server components by default
+- [x] Optimistic UI updates
+- [x] Efficient database queries
+- [ ] Image optimization (future)
+- [ ] Caching strategy (future)
+
+### User Experience
+- [x] Responsive design
+- [x] Loading states
+- [x] Error handling
+- [x] Confirmation dialogs
+- [x] Success messages
+- [ ] Toast notifications (basic implemented)
+
+---
+
+## 🚦 Project Health
+
+```yaml
+Status: 🟢 HEALTHY
+Last Deploy: N/A (not deployed yet)
+Test Coverage: 0% (no tests yet)
+Open Bugs: 1 (password not hashed)
+Technical Debt: Low
+Documentation: Good
+
+Risks:
+  - Password security (HIGH) - fixing this sprint
+  - No automated tests (MEDIUM) - future sprint
+  - No CI/CD pipeline (LOW) - future sprint
+```
+
+---
+
+## 📚 Documentation
+
+- [x] Architecture documentation (docs/architecture.md)
+- [x] Project overview (docs/01_project_overview.md)
+- [x] Workflow tracking (docs/workflow.md)
+- [x] Code rules (.clinerules)
+- [ ] API documentation (future)
+- [ ] Deployment guide (future)
+- [ ] User manual (future)
+
+---
+
+## 🔄 Workflow Commands
+
+Use these commands in Claude CLI:
+
+```bash
+# Check current status
+@docs/workflow.md status
+
+# Mark task as done
+@docs/workflow.md done "GitHub Repository Setup"
+
+# Get next task
+@docs/workflow.md next
+
+# Save checkpoint
+@docs/workflow.md checkpoint
+
+# Show token usage
+@docs/workflow.md token
+```
+
+---
+
+## 📋 Testing Checklist
+
+### Authentication ✅
+- [x] User can register
+- [x] User can login
+- [x] User can logout
+- [x] Session persists after refresh
+- [x] Redirect to login if not authenticated
+
+### User Management ✅
+- [x] Can view list of users
+- [x] Can create new user
+- [x] Can edit user
+- [x] Can delete user (with role checks)
+- [x] Role assignment works
+- [x] Cannot delete own account
+- [x] Cannot assign higher roles
+
+### Branch Management ✅
+- [x] Can view branch hierarchy
+- [x] Can create new branch
+- [x] Can create sub-branch
+- [x] Can edit branch
+- [x] Can delete branch (with checks)
+- [x] Role hierarchy enforced
+- [x] Branch Managers see correct branches
+
+### RBAC ✅
+- [x] Permission checking works
+- [x] Higher role can access lower role data
+- [x] Branch hierarchy filtering works
+- [x] Unauthorized access blocked
+
+### Security ⚠️
+- [x] RLS policies active
+- [x] Permission checks enforced
+- [ ] Passwords hashed (TODO)
+- [ ] Rate limiting (future)
+- [ ] CSRF protection (Next.js handles this)
+
+---
+
+## 💡 Ideas for Future Features
+
+1. **Ticketing System** - For repair orders
+2. **Inventory Management** - Parts tracking
+3. **Customer Portal** - For customers to track repairs
+4. **Reporting Dashboard** - Analytics and insights
+5. **Mobile App** - React Native or PWA
+6. **Email Notifications** - For status updates
+7. **SMS Notifications** - Via Twilio
+8. **Payment Integration** - Stripe or local gateway
+9. **Calendar Integration** - For scheduling
+10. **Document Management** - Upload invoices, photos
+
+---
+
+## 🎓 Lessons Learned
+
+1. **Start with solid foundation** - Auth, RBAC, and database schema are critical
+2. **Role hierarchy is complex** - Need careful planning and testing
+3. **Type safety saves time** - TypeScript + Zod catch errors early
+4. **Server Actions are powerful** - But need proper validation
+5. **RLS is essential** - Database-level security is a must
+6. **Consistent patterns matter** - User and branch management follow same pattern
+7. **Change detection improves UX** - Disable submit when no changes
+8. **Confirmation dialogs prevent mistakes** - Especially for deletions
+
+---
+
+**Last Updated:** 2025-01-10 21:00 WIB  
+**Next Review:** 2025-01-11 (after GitHub setup)
