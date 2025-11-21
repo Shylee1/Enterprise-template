@@ -75,7 +75,7 @@ export async function createAuditLog(input: CreateAuditLogInput): Promise<void> 
         action: input.action,
         resource: input.resource,
         resourceId: input.resourceId,
-        changes: input.changes || undefined,
+        changes: input.changes,
         ipAddress,
         userAgent,
       },
