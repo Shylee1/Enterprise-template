@@ -8,6 +8,7 @@ import { deleteUser, getUserById } from '../services';
 import { checkPermission } from '@/lib/rbac';
 import { getCurrentUser } from '@/features/auth/utils';
 import { PermissionScope, RoleType } from '@/lib/generated/prisma';
+import { logDelete } from '@/features/audit/services';
 import type { ActionResult } from '@/features/auth/types';
 
 export async function deleteUserAction(userId: string): Promise<ActionResult> {
@@ -93,6 +94,16 @@ export async function deleteUserAction(userId: string): Promise<ActionResult> {
         };
       }
     }
+
+    // Log the delete operation before deleting
+    await logDelete('users', userId, {
+      email: targetUser.email,
+      fullName: targetUser.profile?.fullName,
+      phone: targetUser.profile?.phone,
+      branchId: targetUser.profile?.branchId,
+      roleIds: targetUser.profile?.userRoles.map((ur) => ur.roleId),
+      status: targetUser.profile?.status,
+    });
 
     // Delete user from database
     await deleteUser(userId);

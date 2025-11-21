@@ -6,6 +6,7 @@ import { createBranch } from '../services';
 import { checkPermission, canAccessBranch } from '@/lib/rbac';
 import { PermissionScope, RoleType } from '@/lib/generated/prisma';
 import { getCurrentUser } from '@/features/auth/utils';
+import { logCreate } from '@/features/audit/services';
 import type { ActionResult } from '@/features/auth/types';
 
 export async function createBranchAction(data: any): Promise<ActionResult> {
@@ -69,7 +70,19 @@ export async function createBranchAction(data: any): Promise<ActionResult> {
     }
 
     // Create branch
-    await createBranch({
+    const createdBranch = await createBranch({
+      name,
+      code,
+      type,
+      parentId,
+      address,
+      phone,
+      email,
+      isActive,
+    });
+
+    // Log the create operation
+    await logCreate('branches', createdBranch.id, {
       name,
       code,
       type,

@@ -9,6 +9,7 @@ import { getCurrentUser } from '@/features/auth/utils';
 import { PermissionScope } from '@/lib/generated/prisma';
 import { prisma } from '@/lib/prisma';
 import { validatePasswordStrength } from '@/lib/utils/password';
+import { logCreate } from '@/features/audit/services';
 import type { ActionResult } from '@/features/auth/types';
 
 export async function createUserAction(data: any): Promise<ActionResult> {
@@ -143,6 +144,16 @@ export async function createUserAction(data: any): Promise<ActionResult> {
         },
         authData.user.id
       );
+
+      // Log the create operation
+      await logCreate('users', authData.user.id, {
+        email,
+        fullName,
+        phone,
+        branchId,
+        roleIds,
+        status,
+      });
     } catch (dbError) {
       // If database creation fails, cleanup the Supabase Auth user
       console.error('Database creation failed, cleaning up auth user:', dbError);

@@ -38,6 +38,12 @@ export default async function DashboardLayout({
                 >
                   Branches
                 </Link>
+                <Link
+                  href="/audit-logs"
+                  className="text-sm font-medium hover:text-primary transition-colors"
+                >
+                  Audit Logs
+                </Link>
               </nav>
             </div>
             <div className="flex items-center gap-4">

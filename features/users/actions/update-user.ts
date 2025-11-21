@@ -6,6 +6,8 @@ import { updateUserSchema } from '@/lib/validation/user.schema';
 import { updateUser } from '../services';
 import { checkPermission } from '@/lib/rbac';
 import { PermissionScope } from '@/lib/generated/prisma';
+import { logUpdate } from '@/features/audit/services';
+import { prisma } from '@/lib/prisma';
 import type { ActionResult } from '@/features/auth/types';
 
 export async function updateUserAction(userId: string, data: any): Promise<ActionResult> {
@@ -33,6 +35,22 @@ export async function updateUserAction(userId: string, data: any): Promise<Actio
 
     const { email, fullName, phone, branchId, roleIds, status, avatar } = validation.data;
 
+    // Get current user data before update
+    const userBefore = await prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        profile: {
+          include: {
+            userRoles: {
+              include: {
+                role: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
     // Update user in database
     await updateUser(userId, {
       email,
@@ -43,6 +61,30 @@ export async function updateUserAction(userId: string, data: any): Promise<Actio
       status,
       avatar,
     });
+
+    // Log the update operation
+    await logUpdate(
+      'users',
+      userId,
+      {
+        email: userBefore?.email,
+        fullName: userBefore?.profile?.fullName,
+        phone: userBefore?.profile?.phone,
+        branchId: userBefore?.profile?.branchId,
+        roleIds: userBefore?.profile?.userRoles.map((ur) => ur.roleId),
+        status: userBefore?.profile?.status,
+        avatar: userBefore?.profile?.avatar,
+      },
+      {
+        email,
+        fullName,
+        phone,
+        branchId,
+        roleIds,
+        status,
+        avatar,
+      }
+    );
 
     // Update email in Supabase Auth if changed
     if (email) {

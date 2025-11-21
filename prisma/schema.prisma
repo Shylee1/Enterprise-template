@@ -43,6 +43,14 @@ enum UserStatus {
   SUSPENDED
 }
 
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+  LOGOUT
+}
+
 // ============================================
 // MODELS
 // ============================================
@@ -55,7 +63,8 @@ model User {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  profile Profile?
+  profile   Profile?
+  auditLogs AuditLog[]
 
   @@map("users")
 }
@@ -172,4 +181,26 @@ model RolePermission {
   @@index([roleId])
   @@index([permissionId])
   @@map("role_permissions")
+}
+
+// Audit Log model - tracks all CRUD operations
+model AuditLog {
+  id         String      @id @default(uuid())
+  userId     String      @map("user_id")
+  action     AuditAction
+  resource   String      // e.g., "users", "branches", "roles"
+  resourceId String      @map("resource_id")
+  changes    Json?       // Before/after values for UPDATE operations
+  ipAddress  String?     @map("ip_address")
+  userAgent  String?     @map("user_agent")
+  createdAt  DateTime    @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([resource])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
 }

@@ -6,6 +6,7 @@ import { deleteBranch, getBranchById } from '../services';
 import { checkPermission, canAccessBranch } from '@/lib/rbac';
 import { PermissionScope, RoleType } from '@/lib/generated/prisma';
 import { getCurrentUser } from '@/features/auth/utils';
+import { logDelete } from '@/features/audit/services';
 import type { ActionResult } from '@/features/auth/types';
 
 export async function deleteBranchAction(branchId: string): Promise<ActionResult> {
@@ -80,6 +81,18 @@ export async function deleteBranchAction(branchId: string): Promise<ActionResult
         error: 'You cannot delete your own branch',
       };
     }
+
+    // Log the delete operation before deleting
+    await logDelete('branches', branchId, {
+      name: branch.name,
+      code: branch.code,
+      type: branch.type,
+      parentId: branch.parentId,
+      address: branch.address,
+      phone: branch.phone,
+      email: branch.email,
+      isActive: branch.isActive,
+    });
 
     // Delete branch (deleteBranch service already checks for children and users)
     await deleteBranch(branchId);
