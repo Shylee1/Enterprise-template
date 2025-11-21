@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/features/auth/utils';
 import { logout } from '@/features/auth/actions';
 import { Button } from '@/components/ui/button';
 import { redirect } from 'next/navigation';
+import { RoleType } from '@/lib/generated/prisma';
 
 export default async function DashboardLayout({
   children,
@@ -44,6 +45,14 @@ export default async function DashboardLayout({
                 >
                   Audit Logs
                 </Link>
+                {user.profile.userRoles.some(ur => ur.role.type === RoleType.SUPER_ADMIN) && (
+                  <Link
+                    href="/admin/dev-tools"
+                    className="text-sm font-medium hover:text-primary transition-colors text-orange-600"
+                  >
+                    Dev Tools
+                  </Link>
+                )}
               </nav>
             </div>
             <div className="flex items-center gap-4">

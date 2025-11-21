@@ -1,0 +1,240 @@
+'use server';
+
+import { prisma } from '@/lib/prisma';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { getCurrentUser } from '@/features/auth/utils';
+import { RoleType } from '@/lib/generated/prisma';
+import { hashPassword } from '@/lib/utils/password';
+
+// Check if user is Super Admin
+async function checkSuperAdmin() {
+  const user = await getCurrentUser();
+  if (!user || !user.profile.userRoles.some(ur => ur.role.type === RoleType.SUPER_ADMIN)) {
+    throw new Error('Unauthorized: Super Admin access required');
+  }
+  return user;
+}
+
+/**
+ * Get all roles with their assigned permissions
+ */
+export async function getRolePermissionsAction() {
+  await checkSuperAdmin();
+
+  const roles = await prisma.role.findMany({
+    include: {
+      rolePermissions: {
+        include: {
+          permission: true,
+        },
+      },
+    },
+    orderBy: { level: 'asc' },
+  });
+
+  // Get all permissions
+  const allPermissions = await prisma.permission.findMany({
+    orderBy: [{ resource: 'asc' }, { action: 'asc' }],
+  });
+
+  return roles.map(role => ({
+    roleId: role.id,
+    roleName: role.name,
+    roleType: role.type,
+    permissions: allPermissions.map(perm => ({
+      id: perm.id,
+      resource: perm.resource,
+      action: perm.action,
+      scope: perm.scope,
+      enabled: role.rolePermissions.some(rp => rp.permissionId === perm.id),
+    })),
+  }));
+}
+
+/**
+ * Update role permissions
+ */
+export async function updateRolePermissionsAction(roles: any[]) {
+  await checkSuperAdmin();
+
+  for (const role of roles) {
+    // Get current permissions
+    const currentPerms = await prisma.rolePermission.findMany({
+      where: { roleId: role.roleId },
+    });
+
+    const currentPermIds = new Set(currentPerms.map(p => p.permissionId));
+    const newPermIds = new Set(
+      role.permissions.filter((p: any) => p.enabled).map((p: any) => p.id)
+    );
+
+    // Add new permissions
+    for (const permId of newPermIds) {
+      if (!currentPermIds.has(permId)) {
+        await prisma.rolePermission.create({
+          data: {
+            roleId: role.roleId,
+            permissionId: permId,
+          },
+        });
+      }
+    }
+
+    // Remove revoked permissions
+    for (const permId of currentPermIds) {
+      if (!newPermIds.has(permId)) {
+        await prisma.rolePermission.deleteMany({
+          where: {
+            roleId: role.roleId,
+            permissionId: permId,
+          },
+        });
+      }
+    }
+  }
+
+  return { success: true, message: 'Permissions updated successfully' };
+}
+
+/**
+ * Seed sample test data
+ */
+export async function seedSampleDataAction() {
+  await checkSuperAdmin();
+
+  const supabase = createAdminClient();
+
+  // Create branches
+  const mlgBranch = await prisma.branch.create({
+    data: {
+      name: 'Malang Branch',
+      code: 'MLG',
+      type: 'BRANCH',
+      parentId: (await prisma.branch.findFirst({ where: { type: 'HEADQUARTERS' } }))?.id,
+      address: 'Jl. Raya Malang No. 123',
+      phone: '0341-123456',
+      email: 'mlg@test.com',
+    },
+  });
+
+  const jogBranch = await prisma.branch.create({
+    data: {
+      name: 'Jogja Branch',
+      code: 'JOG',
+      type: 'BRANCH',
+      parentId: (await prisma.branch.findFirst({ where: { type: 'HEADQUARTERS' } }))?.id,
+      address: 'Jl. Malioboro No. 456',
+      phone: '0274-654321',
+      email: 'jog@test.com',
+    },
+  });
+
+  const sjogBranch = await prisma.branch.create({
+    data: {
+      name: 'Sub Jogja Branch',
+      code: 'SJOG',
+      type: 'SUB_BRANCH',
+      parentId: jogBranch.id,
+      address: 'Jl. Solo No. 789',
+      phone: '0274-999888',
+      email: 'sjog@test.com',
+    },
+  });
+
+  // Get roles
+  const regionalMgr = await prisma.role.findFirst({ where: { type: 'REGIONAL_MANAGER' } });
+  const branchMgr = await prisma.role.findFirst({ where: { type: 'BRANCH_MANAGER' } });
+  const adminStaff = await prisma.role.findFirst({ where: { type: 'ADMIN_STAFF' } });
+  const technician = await prisma.role.findFirst({ where: { type: 'TECHNICIAN' } });
+  const userRole = await prisma.role.findFirst({ where: { type: 'USER' } });
+  const hqBranch = await prisma.branch.findFirst({ where: { type: 'HEADQUARTERS' } });
+
+  // Helper to create user
+  const createUser = async (email: string, fullName: string, roleId: string, branchId: string) => {
+    const { data: authUser } = await supabase.auth.admin.createUser({
+      email,
+      password: 'test1234',
+      email_confirm: true,
+    });
+
+    if (authUser.user) {
+      await prisma.user.create({
+        data: {
+          id: authUser.user.id,
+          email,
+          profile: {
+            create: {
+              fullName,
+              branchId,
+              userRoles: {
+                create: {
+                  roleId,
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+  };
+
+  // Create users
+  await createUser('gm@test.com', 'General Manager', regionalMgr!.id, hqBranch!.id);
+  await createUser('bm_mlg@test.com', 'Branch Manager Malang', branchMgr!.id, mlgBranch.id);
+  await createUser('bm_jog@test.com', 'Branch Manager Jogja', branchMgr!.id, jogBranch.id);
+  await createUser('sa_mlg@test.com', 'Staff Admin Malang', adminStaff!.id, mlgBranch.id);
+  await createUser('sa_jog@test.com', 'Staff Admin Jogja', adminStaff!.id, jogBranch.id);
+  await createUser('sa_sjog@test.com', 'Staff Admin Sub Jogja', adminStaff!.id, sjogBranch.id);
+  await createUser('tech_mlg@test.com', 'Technician Malang', technician!.id, mlgBranch.id);
+  await createUser('tech_jog@test.com', 'Technician Jogja', technician!.id, jogBranch.id);
+  await createUser('user_mlg@test.com', 'User Malang', userRole!.id, mlgBranch.id);
+  await createUser('user_jog@test.com', 'User Jogja', userRole!.id, jogBranch.id);
+
+  return {
+    success: true,
+    message: 'Sample data seeded: 10 users, 3 branches created',
+  };
+}
+
+/**
+ * Reset database to clean state
+ */
+export async function resetDatabaseAction() {
+  await checkSuperAdmin();
+
+  const supabase = createAdminClient();
+
+  // Get super admin
+  const superAdmin = await prisma.user.findFirst({
+    where: { email: 'admin@repairshop.com' },
+  });
+
+  const hqBranch = await prisma.branch.findFirst({
+    where: { type: 'HEADQUARTERS' },
+  });
+
+  // Delete all users except super admin
+  const usersToDelete = await prisma.user.findMany({
+    where: { id: { not: superAdmin?.id } },
+  });
+
+  for (const user of usersToDelete) {
+    // Delete from Supabase Auth
+    await supabase.auth.admin.deleteUser(user.id);
+    // Delete from database (cascade will handle profile and roles)
+    await prisma.user.delete({ where: { id: user.id } });
+  }
+
+  // Delete all branches except HQ
+  await prisma.branch.deleteMany({
+    where: { id: { not: hqBranch?.id } },
+  });
+
+  // Delete all audit logs
+  await prisma.auditLog.deleteMany({});
+
+  return {
+    success: true,
+    message: 'Database reset: All test data deleted, Super Admin preserved',
+  };
+}
