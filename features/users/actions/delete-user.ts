@@ -34,7 +34,7 @@ export async function deleteUserAction(userId: string): Promise<ActionResult> {
     // Check if user has one of the allowed roles
     const allowedRoles = [RoleType.SUPER_ADMIN, RoleType.REGIONAL_MANAGER, RoleType.BRANCH_MANAGER];
     const hasAllowedRole = currentUser.profile.userRoles.some(ur =>
-      allowedRoles.includes(ur.role.type as RoleType)
+      (allowedRoles as string[]).includes(ur.role.type)
     );
 
     if (!hasAllowedRole) {
@@ -101,7 +101,7 @@ export async function deleteUserAction(userId: string): Promise<ActionResult> {
       fullName: targetUser.profile?.fullName,
       phone: targetUser.profile?.phone,
       branchId: targetUser.profile?.branchId,
-      roleIds: targetUser.profile?.userRoles.map((ur) => ur.roleId),
+      roleIds: targetUser.profile?.userRoles.map((ur) => ur.role.id),
       status: targetUser.profile?.status,
     });
 

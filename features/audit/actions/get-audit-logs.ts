@@ -20,7 +20,7 @@ export async function getAuditLogs(filters: AuditLogFilters = {}): Promise<Pagin
     // Check if user is admin (Super Admin, Regional Manager, or Admin Staff)
     const adminRoles = [RoleType.SUPER_ADMIN, RoleType.REGIONAL_MANAGER, RoleType.ADMIN_STAFF];
     const isAdmin = currentUser.profile.userRoles.some((ur) =>
-      adminRoles.includes(ur.role.type as RoleType)
+      (adminRoles as string[]).includes(ur.role.type)
     );
 
     if (!isAdmin) {

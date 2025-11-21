@@ -23,7 +23,7 @@ export default async function BranchesPage() {
   if (currentUser) {
     const allowedRoles = [RoleType.SUPER_ADMIN, RoleType.REGIONAL_MANAGER, RoleType.BRANCH_MANAGER];
     canCreate = currentUser.profile.userRoles.some(ur =>
-      allowedRoles.includes(ur.role.type as RoleType)
+      (allowedRoles as string[]).includes(ur.role.type)
     );
   }
 

@@ -24,7 +24,7 @@ export async function createBranchAction(data: any): Promise<ActionResult> {
     // Check if user has one of the allowed roles
     const allowedRoles = [RoleType.SUPER_ADMIN, RoleType.REGIONAL_MANAGER, RoleType.BRANCH_MANAGER];
     const hasAllowedRole = currentUser.profile.userRoles.some(ur =>
-      allowedRoles.includes(ur.role.type as RoleType)
+      (allowedRoles as string[]).includes(ur.role.type)
     );
 
     if (!hasAllowedRole) {

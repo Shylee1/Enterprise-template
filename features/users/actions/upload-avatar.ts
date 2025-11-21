@@ -10,7 +10,7 @@ import type { ActionResult } from '@/features/auth/types';
 export async function uploadAvatarAction(
   userId: string,
   formData: FormData
-): Promise<ActionResult> {
+): Promise<ActionResult<{ avatarUrl: string }>> {
   try {
     // Get current user
     const currentUser = await getCurrentUser();
@@ -64,7 +64,7 @@ export async function uploadAvatarAction(
     // Upload new avatar
     const result = await uploadAvatar(userId, file);
 
-    if (!result.success) {
+    if (!result.success || !result.url) {
       return {
         success: false,
         error: result.error || 'Failed to upload avatar',

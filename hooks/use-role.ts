@@ -28,7 +28,7 @@ export function useRole() {
     const fetchRole = async () => {
       try {
         const role = await getCurrentUserRoleAction();
-        setCurrentRole(role);
+        setCurrentRole(role as UserRoleData);
       } catch (error) {
         console.error('Error fetching role:', error);
         setCurrentRole(null);

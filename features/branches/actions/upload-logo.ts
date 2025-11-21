@@ -12,7 +12,7 @@ import type { ActionResult } from '@/features/auth/types';
 export async function uploadLogoAction(
   branchId: string,
   formData: FormData
-): Promise<ActionResult> {
+): Promise<ActionResult<{ logoUrl: string }>> {
   try {
     // Check permission
     const hasPermission = await checkPermission('branches', 'update', PermissionScope.BRANCH);
@@ -51,7 +51,7 @@ export async function uploadLogoAction(
     // Upload new logo
     const result = await uploadLogo(branchId, file);
 
-    if (!result.success) {
+    if (!result.success || !result.url) {
       return {
         success: false,
         error: result.error || 'Failed to upload logo',

@@ -75,8 +75,8 @@ export function UserForm({ user, roles }: UserFormProps) {
     watch,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(schema),
-    defaultValues,
+    resolver: zodResolver(schema) as any,
+    defaultValues: defaultValues as any,
   });
 
   // Watch all form values for changes

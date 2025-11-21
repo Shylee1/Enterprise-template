@@ -22,6 +22,7 @@ type RolePermission = {
 
 export function PermissionMatrix() {
   const [roles, setRoles] = useState<RolePermission[]>([]);
+  const [originalRoles, setOriginalRoles] = useState<RolePermission[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -34,6 +35,8 @@ export function PermissionMatrix() {
     try {
       const data = await getRolePermissionsAction();
       setRoles(data);
+      // Store original state for comparison
+      setOriginalRoles(JSON.parse(JSON.stringify(data)));
     } catch (error) {
       toast.error('Failed to load permissions');
     } finally {
@@ -61,11 +64,31 @@ export function PermissionMatrix() {
     try {
       await updateRolePermissionsAction(roles);
       toast.success('Permissions updated successfully');
+      // Update original state after successful save
+      setOriginalRoles(JSON.parse(JSON.stringify(roles)));
     } catch (error) {
       toast.error('Failed to update permissions');
     } finally {
       setSaving(false);
     }
+  };
+
+  // Check if a permission has been changed
+  const isPermissionChanged = (roleId: string, permissionId: string): boolean => {
+    const currentRole = roles.find(r => r.roleId === roleId);
+    const originalRole = originalRoles.find(r => r.roleId === roleId);
+
+    if (!currentRole || !originalRole) return false;
+
+    const currentPerm = currentRole.permissions.find(p => p.id === permissionId);
+    const originalPerm = originalRole.permissions.find(p => p.id === permissionId);
+
+    return currentPerm?.enabled !== originalPerm?.enabled;
+  };
+
+  // Check if there are any unsaved changes
+  const hasUnsavedChanges = (): boolean => {
+    return JSON.stringify(roles) !== JSON.stringify(originalRoles);
   };
 
   if (loading) {
@@ -106,13 +129,16 @@ export function PermissionMatrix() {
                         const perm = role.permissions.find(
                           p => p.resource === resource && p.action === action
                         );
+                        const hasChanged = perm && isPermissionChanged(role.roleId, perm.id);
                         return (
                           <td key={action} className="text-center p-2">
                             {perm && (
-                              <Switch
-                                checked={perm.enabled}
-                                onCheckedChange={() => togglePermission(role.roleId, perm.id)}
-                              />
+                              <div className={`inline-block ${hasChanged ? 'ring-2 ring-orange-500 rounded-full' : ''}`}>
+                                <Switch
+                                  checked={perm.enabled}
+                                  onCheckedChange={() => togglePermission(role.roleId, perm.id)}
+                                />
+                              </div>
                             )}
                           </td>
                         );
@@ -125,9 +151,20 @@ export function PermissionMatrix() {
           </div>
         ))}
 
-        <Button onClick={saveChanges} disabled={saving} className="w-full">
-          {saving ? 'Saving...' : 'Save Permission Changes'}
-        </Button>
+        <div className="flex items-center gap-4">
+          <Button
+            onClick={saveChanges}
+            disabled={saving || !hasUnsavedChanges()}
+            className="flex-1"
+          >
+            {saving ? 'Saving...' : 'Save Permission Changes'}
+          </Button>
+          {hasUnsavedChanges() && (
+            <span className="text-sm text-orange-600 font-medium">
+              ⚠️ Unsaved changes
+            </span>
+          )}
+        </div>
       </CardContent>
     </Card>
   );

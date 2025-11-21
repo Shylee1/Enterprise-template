@@ -59,7 +59,7 @@ async function seedRoles() {
 async function seedPermissions() {
   console.log('🔑 Seeding permissions...');
 
-  const resources = ['users', 'branches', 'roles', 'permissions', 'tickets', 'reports'];
+  const resources = ['users', 'branches', 'roles', 'permissions', 'audit_logs'];
   const actions = ['create', 'read', 'update', 'delete'];
   const scopes = [PermissionScope.OWN, PermissionScope.BRANCH, PermissionScope.REGION, PermissionScope.ALL];
 
@@ -135,7 +135,7 @@ async function seedRolePermissions() {
     const regionPermissions = await prisma.permission.findMany({
       where: {
         scope: { in: [PermissionScope.REGION, PermissionScope.BRANCH, PermissionScope.OWN] },
-        resource: { in: ['users', 'branches', 'tickets', 'reports'] },
+        resource: { in: ['users', 'branches', 'roles', 'audit_logs'] },
       },
     });
 
@@ -161,7 +161,7 @@ async function seedRolePermissions() {
     const branchPermissions = await prisma.permission.findMany({
       where: {
         scope: { in: [PermissionScope.BRANCH, PermissionScope.OWN] },
-        resource: { in: ['users', 'branches', 'tickets', 'reports'] },
+        resource: { in: ['users', 'branches', 'audit_logs'] },
       },
     });
 
@@ -187,7 +187,7 @@ async function seedRolePermissions() {
     const adminPermissions = await prisma.permission.findMany({
       where: {
         scope: { in: [PermissionScope.BRANCH, PermissionScope.OWN] },
-        resource: { in: ['tickets', 'reports'] },
+        resource: { in: ['users', 'audit_logs'] },
       },
     });
 
@@ -213,7 +213,7 @@ async function seedRolePermissions() {
     const techPermissions = await prisma.permission.findMany({
       where: {
         scope: PermissionScope.OWN,
-        resource: { in: ['tickets'] },
+        resource: { in: ['users'] },
       },
     });
 
@@ -240,7 +240,7 @@ async function seedRolePermissions() {
       where: {
         scope: PermissionScope.OWN,
         action: 'read',
-        resource: { in: ['tickets'] },
+        resource: { in: ['users'] },
       },
     });
 

@@ -21,7 +21,11 @@ async function checkSuperAdmin() {
 export async function getRolePermissionsAction() {
   await checkSuperAdmin();
 
+  // Exclude SUPER_ADMIN role - it has all permissions by default
   const roles = await prisma.role.findMany({
+    where: {
+      type: { not: RoleType.SUPER_ADMIN },
+    },
     include: {
       rolePermissions: {
         include: {
@@ -58,14 +62,24 @@ export async function updateRolePermissionsAction(roles: any[]) {
   await checkSuperAdmin();
 
   for (const role of roles) {
+    // Skip SUPER_ADMIN role - it should not be modified
+    const roleData = await prisma.role.findUnique({
+      where: { id: role.roleId },
+      select: { type: true },
+    });
+
+    if (roleData?.type === RoleType.SUPER_ADMIN) {
+      continue;
+    }
+
     // Get current permissions
     const currentPerms = await prisma.rolePermission.findMany({
       where: { roleId: role.roleId },
     });
 
     const currentPermIds = new Set(currentPerms.map(p => p.permissionId));
-    const newPermIds = new Set(
-      role.permissions.filter((p: any) => p.enabled).map((p: any) => p.id)
+    const newPermIds = new Set<string>(
+      role.permissions.filter((p: any) => p.enabled).map((p: any) => p.id as string)
     );
 
     // Add new permissions

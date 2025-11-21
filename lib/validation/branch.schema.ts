@@ -16,7 +16,7 @@ export const createBranchSchema = z.object({
     .regex(/^[A-Z0-9_-]+$/, 'Branch code must contain only uppercase letters, numbers, hyphens, and underscores'),
   type: z
     .nativeEnum(BranchType, {
-      errorMap: () => ({ message: 'Invalid branch type' }),
+      message: 'Invalid branch type',
     }),
   parentId: z
     .string()
@@ -58,7 +58,7 @@ export const updateBranchSchema = z.object({
     .optional(),
   type: z
     .nativeEnum(BranchType, {
-      errorMap: () => ({ message: 'Invalid branch type' }),
+      message: 'Invalid branch type',
     })
     .optional(),
   parentId: z
