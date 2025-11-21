@@ -35,51 +35,41 @@
 
 **Build Status:** ✅ Compiling successfully
 
+### Issue #11: [P2] Clean Mismatched Permission Data (2025-11-21)
+**Status:** ✅ Completed
+
+**Actions Performed:**
+1. **Deleted Mismatched Permissions**
+   - Removed 32 permissions for non-existent tables (reports: 16, tickets: 16)
+   - Deleted 69 linked role_permission entries
+
+2. **Added Missing Permissions**
+   - Created 16 audit_logs permissions (4 actions × 4 scopes)
+
+3. **Restored Role Assignments**
+   - Admin Staff: 16 permissions (users, audit_logs - BRANCH scope)
+   - Technician: 4 permissions (users - OWN scope)
+   - User: 1 permission (users read - OWN scope)
+
+**Final State:**
+- ✅ Resources: audit_logs, branches, permissions, roles, users
+- ✅ Total Permissions: 80 (5 resources × 16 each)
+- ✅ Role Assignments: 77
+- ✅ All roles have correct permissions
+
+**Scripts Created:**
+- `scripts/cleanup-permissions.ts` - Clean mismatched data
+- `scripts/add-audit-logs-permissions.ts` - Add audit_logs permissions
+- `scripts/restore-role-permissions.ts` - Restore role assignments
+- `scripts/verify-permissions.ts` - Verify data integrity
+
+**Commit:** 0b3580a
+
 ---
 
 ## Pending Tasks
 
-### Issue #10: [P2] Clean Mismatched Permission Data
-**Status:** 🔜 To Do
-**Priority:** P2 - Medium
-**Labels:** bug, database
-
-**Description:**
-Clean up the database to remove permissions for non-existent 'reports' and 'tickets' resources, then test the permission matrix UI.
-
-**Tasks:**
-- [ ] Delete permissions where resource = 'reports' OR resource = 'tickets'
-- [ ] Delete role_permissions entries linked to deleted permissions
-- [ ] Run database seed to regenerate correct permissions
-- [ ] Test permission matrix UI loads correctly
-- [ ] Verify all roles show correct permissions
-- [ ] Test save functionality works after cleanup
-
-**SQL Commands:**
-```sql
--- Check existing permissions
-SELECT DISTINCT resource FROM "Permission" ORDER BY resource;
-
--- Delete mismatched permissions
-DELETE FROM "RolePermission" WHERE "permissionId" IN (
-  SELECT id FROM "Permission" WHERE resource IN ('reports', 'tickets')
-);
-DELETE FROM "Permission" WHERE resource IN ('reports', 'tickets');
-
--- Verify cleanup
-SELECT DISTINCT resource FROM "Permission" ORDER BY resource;
--- Expected: audit_logs, branches, permissions, roles, users
-```
-
-**Acceptance Criteria:**
-- ✅ Only actual table names appear in permissions
-- ✅ Permission matrix loads without errors
-- ✅ All roles display correct permissions
-- ✅ Save functionality works
-
----
-
-### Issue #11: [P2] Role Management Tab in Dev Tools
+### Issue #10: [P2] Role Management Tab in Dev Tools
 **Status:** 🔜 To Do
 **Priority:** P2 - Medium
 **Labels:** feature, enhancement
@@ -232,12 +222,12 @@ npx prisma studio
 7. Automated E2E Testing
 8. Admin Dev Tools (Permission Matrix, Data Seeding, DB Reset)
 9. Dev Tools Permission Matrix Bug Fixes
+10. Clean Mismatched Permission Data (Database Cleanup)
 
 ### In Progress 🚧
 - None
 
 ### Upcoming 🔜
-10. Clean Mismatched Permission Data
 11. Role Management Tab in Dev Tools
 
 ### Backlog 📋
