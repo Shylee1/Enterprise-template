@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { getCurrentUser } from '@/features/auth/utils';
 import { RoleType } from '@/lib/generated/prisma';
 import { hashPassword } from '@/lib/utils/password';
+import { logCreate, logUpdate, logDelete } from '@/features/audit/services';
 
 // Check if user is Super Admin
 async function checkSuperAdmin() {
@@ -61,11 +62,13 @@ export async function getRolePermissionsAction() {
 export async function updateRolePermissionsAction(roles: any[]) {
   await checkSuperAdmin();
 
+  const changesLog: any[] = [];
+
   for (const role of roles) {
     // Skip SUPER_ADMIN role - it should not be modified
     const roleData = await prisma.role.findUnique({
       where: { id: role.roleId },
-      select: { type: true },
+      select: { type: true, name: true },
     });
 
     if (roleData?.type === RoleType.SUPER_ADMIN) {
@@ -81,6 +84,19 @@ export async function updateRolePermissionsAction(roles: any[]) {
     const newPermIds = new Set<string>(
       role.permissions.filter((p: any) => p.enabled).map((p: any) => p.id as string)
     );
+
+    // Track changes for audit log
+    const addedPermIds = [...newPermIds].filter(id => !currentPermIds.has(id));
+    const removedPermIds = [...currentPermIds].filter(id => !newPermIds.has(id));
+
+    if (addedPermIds.length > 0 || removedPermIds.length > 0) {
+      changesLog.push({
+        roleId: role.roleId,
+        roleName: roleData?.name,
+        permissionsAdded: addedPermIds.length,
+        permissionsRemoved: removedPermIds.length,
+      });
+    }
 
     // Add new permissions
     for (const permId of newPermIds) {
@@ -105,6 +121,24 @@ export async function updateRolePermissionsAction(roles: any[]) {
         });
       }
     }
+  }
+
+  // Log permission matrix changes to audit log
+  if (changesLog.length > 0) {
+    await logUpdate(
+      'role_permissions',
+      'bulk_update',
+      {
+        summary: `Permission matrix before update`,
+        rolesCount: roles.length,
+      },
+      {
+        summary: `Updated permissions for ${changesLog.length} role(s)`,
+        changes: changesLog,
+        totalPermissionsAdded: changesLog.reduce((sum, c) => sum + c.permissionsAdded, 0),
+        totalPermissionsRemoved: changesLog.reduce((sum, c) => sum + c.permissionsRemoved, 0),
+      }
+    );
   }
 
   return { success: true, message: 'Permissions updated successfully' };
@@ -204,6 +238,25 @@ export async function seedSampleDataAction() {
   await createUser('user_mlg@test.com', 'User Malang', userRole!.id, mlgBranch.id);
   await createUser('user_jog@test.com', 'User Jogja', userRole!.id, jogBranch.id);
 
+  // Log data seeding to audit log
+  await logCreate(
+    'system_data',
+    'seed_operation',
+    {
+      action: 'seed_sample_data',
+      created: {
+        branches: 3,
+        users: 10,
+      },
+      branches: [
+        { name: 'Malang Branch', code: 'MLG' },
+        { name: 'Jogja Branch', code: 'JOG' },
+        { name: 'Sub Jogja Branch', code: 'SJOG' },
+      ],
+      testPassword: 'test1234',
+    }
+  );
+
   return {
     success: true,
     message: 'Sample data seeded: 10 users, 3 branches created',
@@ -232,6 +285,14 @@ export async function resetDatabaseAction() {
     where: { id: { not: superAdmin?.id } },
   });
 
+  // Count branches before deletion
+  const branchesToDelete = await prisma.branch.count({
+    where: { id: { not: hqBranch?.id } },
+  });
+
+  // Count audit logs before deletion
+  const auditLogsCount = await prisma.auditLog.count();
+
   for (const user of usersToDelete) {
     // Delete from Supabase Auth
     await supabase.auth.admin.deleteUser(user.id);
@@ -246,6 +307,25 @@ export async function resetDatabaseAction() {
 
   // Delete all audit logs
   await prisma.auditLog.deleteMany({});
+
+  // Log database reset to audit log (after other logs deleted, so this becomes the first entry)
+  await logDelete(
+    'system_data',
+    'reset_operation',
+    {
+      action: 'database_reset',
+      deleted: {
+        users: usersToDelete.length,
+        branches: branchesToDelete,
+        auditLogs: auditLogsCount,
+      },
+      preserved: {
+        superAdmin: superAdmin?.email || 'Unknown',
+        headquarters: hqBranch?.name || 'Unknown',
+      },
+      warning: 'All test data has been permanently deleted',
+    }
+  );
 
   return {
     success: true,
