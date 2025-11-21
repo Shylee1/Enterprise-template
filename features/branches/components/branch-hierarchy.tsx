@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { getBranchHierarchyAction } from '../actions';
 import { BranchType } from '@/lib/generated/prisma';
@@ -8,6 +8,7 @@ import type { BranchHierarchyItem } from '../types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useRealtimeBranches } from '@/lib/hooks';
 
 type BranchHierarchyProps = {
   initialData?: BranchHierarchyItem[];
@@ -110,23 +111,27 @@ export function BranchHierarchy({ initialData }: BranchHierarchyProps) {
   const [data, setData] = useState<BranchHierarchyItem[]>(initialData || []);
   const [loading, setLoading] = useState(!initialData);
 
+  // Fetch hierarchy function
+  const fetchHierarchy = useCallback(async () => {
+    setLoading(true);
+    try {
+      const result = await getBranchHierarchyAction();
+      setData(result);
+    } catch (error) {
+      console.error('Error fetching branch hierarchy:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Setup real-time subscription
+  useRealtimeBranches(fetchHierarchy);
+
   useEffect(() => {
     if (!initialData) {
-      const fetchHierarchy = async () => {
-        setLoading(true);
-        try {
-          const result = await getBranchHierarchyAction();
-          setData(result);
-        } catch (error) {
-          console.error('Error fetching branch hierarchy:', error);
-        } finally {
-          setLoading(false);
-        }
-      };
-
       fetchHierarchy();
     }
-  }, [initialData]);
+  }, [initialData, fetchHierarchy]);
 
   if (loading) {
     return (

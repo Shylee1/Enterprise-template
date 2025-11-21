@@ -46,9 +46,7 @@ export async function uploadLogoAction(
       };
     }
 
-    // Note: Assuming we'll add a 'logo' field to Branch model
-    // For now, we'll just upload and return the URL
-    // You'll need to add this field to the Prisma schema later
+    const oldLogo = branch.logo;
 
     // Upload new logo
     const result = await uploadLogo(branchId, file);
@@ -60,19 +58,27 @@ export async function uploadLogoAction(
       };
     }
 
-    // TODO: Update branch with new logo URL when logo field is added to schema
-    // await prisma.branch.update({
-    //   where: { id: branchId },
-    //   data: {
-    //     logo: result.url,
-    //   },
-    // });
+    // Update branch with new logo URL
+    await prisma.branch.update({
+      where: { id: branchId },
+      data: {
+        logo: result.url,
+      },
+    });
+
+    // Delete old logo if it exists
+    if (oldLogo) {
+      const oldPath = oldLogo.split('/storage/v1/object/public/logos/')[1];
+      if (oldPath) {
+        await deleteLogo(branchId, oldPath);
+      }
+    }
 
     // Log the update
     await logUpdate(
       'branches',
       branchId,
-      { logo: null },
+      { logo: oldLogo },
       { logo: result.url }
     );
 

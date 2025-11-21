@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { getUsersAction } from '../actions';
 import { UserStatus, RoleType } from '@/lib/generated/prisma';
@@ -16,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useRealtimeUsers } from '@/lib/hooks';
 
 type UserTableProps = {
   initialData?: PaginatedUsers;
@@ -28,26 +29,30 @@ export function UserTable({ initialData }: UserTableProps) {
   const [statusFilter, setStatusFilter] = useState<UserStatus | ''>('');
   const [page, setPage] = useState(1);
 
-  useEffect(() => {
-    const fetchUsers = async () => {
-      setLoading(true);
-      try {
-        const result = await getUsersAction({
-          search: search || undefined,
-          status: statusFilter || undefined,
-          page,
-          limit: 10,
-        });
-        setData(result);
-      } catch (error) {
-        console.error('Error fetching users:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUsers();
+  // Fetch users function
+  const fetchUsers = useCallback(async () => {
+    setLoading(true);
+    try {
+      const result = await getUsersAction({
+        search: search || undefined,
+        status: statusFilter || undefined,
+        page,
+        limit: 10,
+      });
+      setData(result);
+    } catch (error) {
+      console.error('Error fetching users:', error);
+    } finally {
+      setLoading(false);
+    }
   }, [search, statusFilter, page]);
+
+  // Setup real-time subscription
+  useRealtimeUsers(fetchUsers);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
 
   const getStatusColor = (status: UserStatus) => {
     switch (status) {
