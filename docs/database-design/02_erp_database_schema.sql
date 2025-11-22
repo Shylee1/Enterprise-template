@@ -568,7 +568,7 @@ CREATE TABLE partner_invoices (
     outstanding_amount NUMERIC(15,2) NOT NULL DEFAULT 0 CHECK (outstanding_amount >= 0),
     
     -- Status
-    status invoice_ststus NOT NULL DEFAULT 'draft',
+    status invoice_status NOT NULL DEFAULT 'draft',
     payment_status payment_status NOT NULL DEFAULT 'unpaid',
     sent_date TIMESTAMPTZ,
     

@@ -297,7 +297,7 @@ COMMENT ON COLUMN employees.user_profile_id IS 'Link to user_profiles for contac
 -- ============================================
 -- MASTER DATA: EMPLOYEE SALARIES
 -- ============================================
-REATE TABLE employee_salaries (
+CREATE TABLE employee_salaries (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 	employee_id UUID NOT NULL REFERENCES employees(id),
     
