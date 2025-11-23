@@ -17,6 +17,7 @@
 **Goal:** Add ERP business features (CRM, inventory, sales, service, rental) as extensions to the existing foundation
 
 **Strategy:**
+
 - **KEEP** all existing tables as foundation
 - **EXTEND** existing tables with ERP audit trails and warehouse features
 - **ADAPT** ERP schema to use existing tables (profiles instead of user_profiles, branches instead of warehouses)
@@ -32,12 +33,12 @@
 
 ### Total Scope
 
-| Component | Current App | ERP Schema | Integration Result |
-|-----------|-------------|------------|-------------------|
-| **Tables to Keep** | 8 | 0 | 8 (extended) |
-| **Tables to Add** | 0 | 70 | 70 (adapted) |
-| **Tables to Skip** | 0 | 3 | 0 |
-| **Total Tables** | 8 | 73 | **78 tables** |
+| Component          | Current App | ERP Schema | Integration Result |
+| ------------------ | ----------- | ---------- | ------------------ |
+| **Tables to Keep** | 8           | 0          | 8 (extended)       |
+| **Tables to Add**  | 0           | 70         | 70 (adapted)       |
+| **Tables to Skip** | 0           | 3          | 0                  |
+| **Total Tables**   | 8           | 73         | **78 tables**      |
 
 **Estimated Timeline:** 7-8 weeks (phased rollout)
 
@@ -53,38 +54,46 @@
 
 #### Current Tables
 
-| # | Table | Purpose | Key Features |
-|---|-------|---------|--------------|
-| 1 | `users` | Supabase auth sync | Email, auth metadata |
-| 2 | `profiles` | Extended user data | Full name, phone, avatar, branch assignment |
-| 3 | `branches` | Organization hierarchy | Parent-child structure, contact info, logo |
-| 4 | `roles` | Role definitions | RoleType enum, hierarchy levels |
-| 5 | `permissions` | Permission matrix | Resource, action, scope (OWN/BRANCH/REGION/ALL) |
-| 6 | `user_roles` | User-role mapping | Many-to-many junction |
-| 7 | `role_permissions` | Role-permission mapping | Many-to-many junction |
-| 8 | `audit_logs` | Activity tracking | Centralized audit log with JSON changes |
+| #   | Table              | Purpose                 | Key Features                                    |
+| --- | ------------------ | ----------------------- | ----------------------------------------------- |
+| 1   | `users`            | Supabase auth sync      | Email, auth metadata                            |
+| 2   | `profiles`         | Extended user data      | Full name, phone, avatar, branch assignment     |
+| 3   | `branches`         | Organization hierarchy  | Parent-child structure, contact info, logo      |
+| 4   | `roles`            | Role definitions        | RoleType enum, hierarchy levels                 |
+| 5   | `permissions`      | Permission matrix       | Resource, action, scope (OWN/BRANCH/REGION/ALL) |
+| 6   | `user_roles`       | User-role mapping       | Many-to-many junction                           |
+| 7   | `role_permissions` | Role-permission mapping | Many-to-many junction                           |
+| 8   | `audit_logs`       | Activity tracking       | Centralized audit log with JSON changes         |
 
 #### Current Enums
 
 ```typescript
 enum RoleType {
-  SUPER_ADMIN, REGIONAL_MANAGER, BRANCH_MANAGER,
-  ADMIN_STAFF, TECHNICIAN, USER
+  SUPER_ADMIN,
+  REGIONAL_MANAGER,
+  BRANCH_MANAGER,
+  ADMIN_STAFF,
+  TECHNICIAN,
+  USER,
 }
 
 enum PermissionScope {
-  OWN,     // Own data only
-  BRANCH,  // Branch-level access
-  REGION,  // Regional access
-  ALL      // System-wide access
+  OWN, // Own data only
+  BRANCH, // Branch-level access
+  REGION, // Regional access
+  ALL, // System-wide access
 }
 
 enum BranchType {
-  HEADQUARTERS, BRANCH, SUB_BRANCH
+  HEADQUARTERS,
+  BRANCH,
+  SUB_BRANCH,
 }
 
 enum UserStatus {
-  ACTIVE, INACTIVE, SUSPENDED
+  ACTIVE,
+  INACTIVE,
+  SUSPENDED,
 }
 ```
 
@@ -123,53 +132,66 @@ enum UserStatus {
 #### ERP Core Modules
 
 **Module 1: User Management & CRM** (10 tables)
+
 - `user_profiles`, `customers`, `customer_contacts`, `employees`, `employee_salaries`
 - `job_titles`, `business_partners`, `roles`, `discounts`, `sales_channels`
 
 **Module 2: Supplier Management** (4 tables)
+
 - `supplier_categories`, `suppliers`, `supplier_contacts`, `purchase_order_cost_types`
 
 **Module 3: Inventory Management** (16 tables)
+
 - `warehouses`, `shelf_locations`, `units`, `item_categories`, `items`, `inventory_items`
 - `variation_names`, `variation_attributes`, `inventory_item_variations`
 - `price_levels`, `item_price_levels`, `item_packages`, `item_package_bom`
 - `production_batches`, `item_machine_compatibilities`, `assets`
 
 **Module 4: Machine Catalog** (4 tables)
+
 - `machine_categories`, `machine_catalog`, `customer_machines`, `included_accessory_types`
 
 **Module 5: Stock Management** (8 tables)
+
 - `movement_types`, `stock_movements`, `stock_adjustments`, `stock_adjustment_items`
 - `stock_opname`, `stock_opname_items`, `stock_alerts`, `expenses`
 
 **Module 6: Purchase Orders** (3 tables)
+
 - `purchase_orders`, `purchase_order_items`, `purchase_order_costs`
 
 **Module 7: Sales Orders** (2 tables)
+
 - `sales_orders`, `sales_order_items`
 
 **Module 8: Partner Commissions** (4 tables)
+
 - `partner_commissions`, `partner_invoices`, `partner_invoice_items`, `partner_payments`
 
 **Module 9: POS (Point of Sale)** (4 tables)
+
 - `cashier_shifts`, `pos_transactions`, `pos_transaction_items`, `pos_payments`
 
 **Module 10: Service Management** (10 tables)
+
 - `services`, `service_costs`, `service_inventories`, `problem_categories`
 - `service_internal_cost_catalog`, `service_external_cost_catalog`
 - `service_orders`, `service_order_items`, `service_order_services`
 - `service_internal_costs`, `service_external_costs`, `warranty_claims`
 
 **Module 11: Service Support** (3 tables)
+
 - `employee_compensation`, `payment_methods`, `customer_feedback`
 
 **Module 12: Rental Management** (6 tables)
+
 - `rental_schemes`, `rental_equipment_packages`, `rental_equipment_package_items`
 - `rental_damage_charges`, `rental_transactions`, `rental_transaction_items`
 
 #### ERP Audit Trail Pattern
 
 **Every ERP table includes:**
+
 ```sql
 created_by_user_id UUID REFERENCES user_profiles(id),
 updated_by_user_id UUID REFERENCES user_profiles(id),
@@ -180,6 +202,7 @@ deleted_at TIMESTAMPTZ
 ```
 
 **Features:**
+
 - User tracking for all CUD operations
 - Soft delete pattern (deleted_at instead of hard DELETE)
 - Timestamp tracking for audit trail
@@ -193,13 +216,14 @@ deleted_at TIMESTAMPTZ
 
 #### CONFLICT #1: User Management
 
-| Aspect | Current App | ERP Schema | Resolution |
-|--------|-------------|------------|------------|
-| **Base Table** | `profiles` (userId → users.id) | `user_profiles` (id = auth.users.id) | **Use profiles** |
-| **Structure** | fullName, phone, avatar, branchId, status | full_name, phone, address, avatar_url, last_login | **Merge fields** |
-| **Approach** | One-to-one with Supabase users | Direct match with Supabase users.id | **Keep profiles, add address/lastLogin** |
+| Aspect         | Current App                               | ERP Schema                                        | Resolution                               |
+| -------------- | ----------------------------------------- | ------------------------------------------------- | ---------------------------------------- |
+| **Base Table** | `profiles` (userId → users.id)            | `user_profiles` (id = auth.users.id)              | **Use profiles**                         |
+| **Structure**  | fullName, phone, avatar, branchId, status | full_name, phone, address, avatar_url, last_login | **Merge fields**                         |
+| **Approach**   | One-to-one with Supabase users            | Direct match with Supabase users.id               | **Keep profiles, add address/lastLogin** |
 
 **Resolution Strategy:**
+
 - ✅ **KEEP** `profiles` table with existing structure
 - ✅ **ADD** missing fields: address, lastLogin
 - ✅ **SKIP** ERP `user_profiles` table
@@ -207,38 +231,41 @@ deleted_at TIMESTAMPTZ
 
 #### CONFLICT #2: Employee Management
 
-| Aspect | Current App | ERP Schema | Resolution |
-|--------|-------------|------------|------------|
-| **Employee Table** | None (profiles serve as employees) | Dedicated `employees` table | **Add employees table** |
-| **HR Data** | Not tracked | recruited_date, tax_id, job_title, salary | **Add table, link to profiles** |
+| Aspect             | Current App                        | ERP Schema                                | Resolution                      |
+| ------------------ | ---------------------------------- | ----------------------------------------- | ------------------------------- |
+| **Employee Table** | None (profiles serve as employees) | Dedicated `employees` table               | **Add employees table**         |
+| **HR Data**        | Not tracked                        | recruited_date, tax_id, job_title, salary | **Add table, link to profiles** |
 
 **Resolution Strategy:**
+
 - ✅ **ADD** `employees` table
 - ✅ **REFERENCE** profiles.id instead of user_profiles.id
 - ✅ **KEEP** branch assignment in profiles (employees inherit)
 
 #### CONFLICT #3: Roles System
 
-| Aspect | Current App | ERP Schema | Resolution |
-|--------|-------------|------------|------------|
-| **Table** | `roles` (advanced RBAC) | `roles` (simple names) | **Keep current roles** |
+| Aspect       | Current App                                  | ERP Schema                 | Resolution              |
+| ------------ | -------------------------------------------- | -------------------------- | ----------------------- |
+| **Table**    | `roles` (advanced RBAC)                      | `roles` (simple names)     | **Keep current roles**  |
 | **Features** | RoleType enum, hierarchy levels, permissions | Basic name and description | **Current is superior** |
 
 **Resolution Strategy:**
+
 - ✅ **KEEP** current `roles` table (more advanced)
 - ✅ **SKIP** ERP `roles` table
 - ✅ **MAP** ERP job roles to current RoleType enum
 
 #### CONFLICT #4: Branches vs Warehouses
 
-| Aspect | Current App | ERP Schema | Resolution |
-|--------|-------------|------------|------------|
-| **Table** | `branches` (org hierarchy) | `warehouses` (storage locations) | **Merge into branches** |
-| **Purpose** | Organization structure | Inventory locations | **Single unified concept** |
-| **Types** | HEADQUARTERS, BRANCH, SUB_BRANCH | main_warehouse, retail_store, service_center | **Extend branches with warehouseType** |
-| **Hierarchy** | Parent-child structure | Flat list | **Keep hierarchy** |
+| Aspect        | Current App                      | ERP Schema                                   | Resolution                             |
+| ------------- | -------------------------------- | -------------------------------------------- | -------------------------------------- |
+| **Table**     | `branches` (org hierarchy)       | `warehouses` (storage locations)             | **Merge into branches**                |
+| **Purpose**   | Organization structure           | Inventory locations                          | **Single unified concept**             |
+| **Types**     | HEADQUARTERS, BRANCH, SUB_BRANCH | main_warehouse, retail_store, service_center | **Extend branches with warehouseType** |
+| **Hierarchy** | Parent-child structure           | Flat list                                    | **Keep hierarchy**                     |
 
 **Resolution Strategy:**
+
 - ✅ **KEEP** `branches` table with hierarchy
 - ✅ **ADD** `warehouseType` field to branches
 - ✅ **ADD** `hasInventory` boolean flag
@@ -247,27 +274,29 @@ deleted_at TIMESTAMPTZ
 
 #### CONFLICT #5: Audit Logging
 
-| Aspect | Current App | ERP Schema | Resolution |
-|--------|-------------|------------|------------|
-| **Approach** | Centralized `audit_logs` table | Distributed audit columns on each table | **Use BOTH** |
-| **Tracking** | Changes as JSON, actions as enum | Created/updated/deleted by user | **Complement each other** |
+| Aspect       | Current App                      | ERP Schema                              | Resolution                |
+| ------------ | -------------------------------- | --------------------------------------- | ------------------------- |
+| **Approach** | Centralized `audit_logs` table   | Distributed audit columns on each table | **Use BOTH**              |
+| **Tracking** | Changes as JSON, actions as enum | Created/updated/deleted by user         | **Complement each other** |
 
 **Resolution Strategy:**
+
 - ✅ **KEEP** `audit_logs` table for detailed change tracking
 - ✅ **ADD** audit columns to ALL tables (createdBy, updatedBy, deletedBy, deletedAt)
 - ✅ Use both approaches (centralized + distributed)
 
 ### 3.2 Summary of Conflicts
 
-| Current Table | ERP Table | Conflict Type | Resolution |
-|---------------|-----------|---------------|------------|
-| `profiles` | `user_profiles` | Same purpose | **Merge:** Extend profiles, skip user_profiles |
-| `branches` | `warehouses` | Conceptual overlap | **Merge:** Extend branches, skip warehouses |
-| `roles` | `roles` | Name collision | **Keep current:** Current RBAC is superior |
-| `audit_logs` | Audit columns | Different approaches | **Use both:** Centralized + distributed |
-| None | `employees` | New functionality | **Add:** New table referencing profiles |
+| Current Table | ERP Table       | Conflict Type        | Resolution                                     |
+| ------------- | --------------- | -------------------- | ---------------------------------------------- |
+| `profiles`    | `user_profiles` | Same purpose         | **Merge:** Extend profiles, skip user_profiles |
+| `branches`    | `warehouses`    | Conceptual overlap   | **Merge:** Extend branches, skip warehouses    |
+| `roles`       | `roles`         | Name collision       | **Keep current:** Current RBAC is superior     |
+| `audit_logs`  | Audit columns   | Different approaches | **Use both:** Centralized + distributed        |
+| None          | `employees`     | New functionality    | **Add:** New table referencing profiles        |
 
 **Tables to SKIP from ERP:**
+
 1. ~~`user_profiles`~~ → Use `profiles` instead
 2. ~~`warehouses`~~ → Use `branches` instead
 3. ~~`roles`~~ → Current RBAC is better
@@ -281,6 +310,7 @@ deleted_at TIMESTAMPTZ
 **Purpose:** Physical stock storage and transaction locations
 
 **Warehouse Types:**
+
 ```sql
 warehouse_type CHECK (warehouse_type IN (
   'main_warehouse',   -- Primary storage facility
@@ -291,6 +321,7 @@ warehouse_type CHECK (warehouse_type IN (
 ```
 
 **Referenced by 16 tables:**
+
 - Inventory: inventory_items, shelf_locations, stock_movements, stock_adjustments, stock_opname
 - Transactions: purchase_orders, sales_orders, pos_transactions, service_orders
 - Rental: rental_transactions
@@ -300,15 +331,17 @@ warehouse_type CHECK (warehouse_type IN (
 **Purpose:** Organizational hierarchy for access control
 
 **Branch Types:**
+
 ```typescript
 enum BranchType {
-  HEADQUARTERS,  // Main office (can be warehouse)
-  BRANCH,        // Regional branch (can be warehouse/store)
-  SUB_BRANCH     // Sub-branch (can be service center)
+  HEADQUARTERS, // Main office (can be warehouse)
+  BRANCH, // Regional branch (can be warehouse/store)
+  SUB_BRANCH, // Sub-branch (can be service center)
 }
 ```
 
 **Features:**
+
 - Parent-child hierarchy (multi-level)
 - Contact information (address, phone, email)
 - Branding (logo)
@@ -319,12 +352,12 @@ enum BranchType {
 
 #### Conceptual Mapping
 
-| ERP Warehouse Type | Current Branch Type | Mapping |
-|--------------------|---------------------|---------|
-| `main_warehouse` | `HEADQUARTERS` | 1:1 |
-| `retail_store` | `BRANCH` | 1:1 |
-| `service_center` | `BRANCH` | 1:1 |
-| `branch` | `BRANCH` or `SUB_BRANCH` | 1:1 |
+| ERP Warehouse Type | Current Branch Type      | Mapping |
+| ------------------ | ------------------------ | ------- |
+| `main_warehouse`   | `HEADQUARTERS`           | 1:1     |
+| `retail_store`     | `BRANCH`                 | 1:1     |
+| `service_center`   | `BRANCH`                 | 1:1     |
+| `branch`           | `BRANCH` or `SUB_BRANCH` | 1:1     |
 
 #### Extended Branch Model
 
@@ -374,18 +407,19 @@ model Branch {
 
 **Modifications Needed:**
 
-| Table | Changes | Reason |
-|-------|---------|--------|
-| `profiles` | Add: address, lastLogin | Match ERP user_profiles |
-| `branches` | Add: warehouseType, hasInventory | Enable inventory features |
-| `permissions` | Add: inventory, sales, service, etc. resources | Cover ERP modules |
-| ALL tables | Add: createdBy, updatedBy, deletedBy, deletedAt | ERP audit trail standard |
+| Table         | Changes                                         | Reason                    |
+| ------------- | ----------------------------------------------- | ------------------------- |
+| `profiles`    | Add: address, lastLogin                         | Match ERP user_profiles   |
+| `branches`    | Add: warehouseType, hasInventory                | Enable inventory features |
+| `permissions` | Add: inventory, sales, service, etc. resources  | Cover ERP modules         |
+| ALL tables    | Add: createdBy, updatedBy, deletedBy, deletedAt | ERP audit trail standard  |
 
 ### 5.2 Tables to ADD (ERP Business Features)
 
 **Add 70 New Tables** (all with audit trail columns):
 
 **Category 1: Master Data (15 tables)**
+
 - customers, customer_contacts
 - employees, employee_salaries, job_titles
 - suppliers, supplier_categories, supplier_contacts
@@ -395,6 +429,7 @@ model Branch {
 - problem_categories
 
 **Category 2: Inventory (16 tables)**
+
 - units, item_categories, items, inventory_items
 - shelf_locations
 - variation_names, variation_attributes, inventory_item_variations
@@ -404,16 +439,19 @@ model Branch {
 - assets
 
 **Category 3: Machine Catalog (4 tables)**
+
 - machine_categories, machine_catalog
 - customer_machines, included_accessory_types
 
 **Category 4: Stock Management (8 tables)**
+
 - movement_types, stock_movements
 - stock_adjustments, stock_adjustment_items
 - stock_opname, stock_opname_items
 - stock_alerts, expenses
 
 **Category 5: Transactions (19 tables)**
+
 - Purchase: purchase_orders, purchase_order_items, purchase_order_costs
 - Sales: sales_orders, sales_order_items
 - POS: cashier_shifts, pos_transactions, pos_transaction_items, pos_payments
@@ -421,9 +459,11 @@ model Branch {
 - Support: warranty_claims, employee_compensation, customer_feedback
 
 **Category 6: Partner Commissions (4 tables)**
+
 - partner_commissions, partner_invoices, partner_invoice_items, partner_payments
 
 **Category 7: Rental Management (6 tables)**
+
 - rental_schemes, rental_equipment_packages, rental_equipment_package_items
 - rental_damage_charges, rental_transactions, rental_transaction_items
 
@@ -439,15 +479,15 @@ model Branch {
 
 **All ERP tables must adapt these FK references:**
 
-| ERP Original FK | New FK Reference | Affected Tables |
-|-----------------|------------------|-----------------|
-| `user_profile_id` → `user_profiles.id` | `profileId` → `profiles.id` | customers, employees, business_partners, ALL audit columns |
-| `warehouse_id` → `warehouses.id` | `branchId` → `branches.id` | inventory_items, stock_movements, purchase_orders, sales_orders, pos_transactions, service_orders, shelf_locations, stock_adjustments, stock_opname, rental_transactions (16 tables total) |
-| `from_warehouse_id` → `warehouses.id` | `fromBranchId` → `branches.id` | stock_movements |
-| `to_warehouse_id` → `warehouses.id` | `toBranchId` → `branches.id` | stock_movements |
-| `created_by_user_id` → `user_profiles.id` | `createdBy` → `profiles.id` | ALL tables with audit columns |
-| `updated_by_user_id` → `user_profiles.id` | `updatedBy` → `profiles.id` | ALL tables with audit columns |
-| `deleted_by_user_id` → `user_profiles.id` | `deletedBy` → `profiles.id` | ALL tables with audit columns |
+| ERP Original FK                           | New FK Reference               | Affected Tables                                                                                                                                                                            |
+| ----------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `user_profile_id` → `user_profiles.id`    | `profileId` → `profiles.id`    | customers, employees, business_partners, ALL audit columns                                                                                                                                 |
+| `warehouse_id` → `warehouses.id`          | `branchId` → `branches.id`     | inventory_items, stock_movements, purchase_orders, sales_orders, pos_transactions, service_orders, shelf_locations, stock_adjustments, stock_opname, rental_transactions (16 tables total) |
+| `from_warehouse_id` → `warehouses.id`     | `fromBranchId` → `branches.id` | stock_movements                                                                                                                                                                            |
+| `to_warehouse_id` → `warehouses.id`       | `toBranchId` → `branches.id`   | stock_movements                                                                                                                                                                            |
+| `created_by_user_id` → `user_profiles.id` | `createdBy` → `profiles.id`    | ALL tables with audit columns                                                                                                                                                              |
+| `updated_by_user_id` → `user_profiles.id` | `updatedBy` → `profiles.id`    | ALL tables with audit columns                                                                                                                                                              |
+| `deleted_by_user_id` → `user_profiles.id` | `deletedBy` → `profiles.id`    | ALL tables with audit columns                                                                                                                                                              |
 
 ---
 
@@ -507,19 +547,20 @@ await prisma.branch.update({
   where: { id },
   data: {
     deletedAt: new Date(),
-    deletedBy: currentUser.profileId
-  }
+    deletedBy: currentUser.profileId,
+  },
 })
 
 // Query only non-deleted records
 await prisma.branch.findMany({
   where: {
-    deletedAt: null  // Filter out deleted records
-  }
+    deletedAt: null, // Filter out deleted records
+  },
 })
 ```
 
 **Benefits:**
+
 - Data recovery possible
 - Audit trail preserved
 - Foreign key integrity maintained
@@ -530,34 +571,37 @@ await prisma.branch.findMany({
 **Required Updates:**
 
 1. **Create Operations:** Set createdBy
+
    ```typescript
    await prisma.branch.create({
      data: {
-       name: "New Branch",
-       createdBy: currentUser.profileId
-     }
+       name: 'New Branch',
+       createdBy: currentUser.profileId,
+     },
    })
    ```
 
 2. **Update Operations:** Set updatedBy
+
    ```typescript
    await prisma.branch.update({
      where: { id },
      data: {
-       name: "Updated Name",
-       updatedBy: currentUser.profileId
-     }
+       name: 'Updated Name',
+       updatedBy: currentUser.profileId,
+     },
    })
    ```
 
 3. **Delete Operations:** Use soft delete
+
    ```typescript
    await prisma.branch.update({
      where: { id },
      data: {
        deletedAt: new Date(),
-       deletedBy: currentUser.profileId
-     }
+       deletedBy: currentUser.profileId,
+     },
    })
    ```
 
@@ -565,8 +609,8 @@ await prisma.branch.findMany({
    ```typescript
    await prisma.branch.findMany({
      where: {
-       deletedAt: null  // Exclude soft-deleted
-     }
+       deletedAt: null, // Exclude soft-deleted
+     },
    })
    ```
 
@@ -577,6 +621,7 @@ await prisma.branch.findMany({
 ### Phase 1: Foundation Preparation (Week 1) - **CURRENT PHASE**
 
 **Step 1.1: Documentation** ✅
+
 - [x] Create ERP_INTEGRATION_PLAN.md (this document)
 - [ ] Update DATABASE_WORKFLOW.md
 - [ ] Update GitHub issues
@@ -584,6 +629,7 @@ await prisma.branch.findMany({
 **Step 1.2: Extend Current Tables**
 
 **Add to profiles:**
+
 ```prisma
 model Profile {
   // ... existing fields ...
@@ -606,6 +652,7 @@ model Profile {
 ```
 
 **Add to branches:**
+
 ```prisma
 model Branch {
   // ... existing fields ...
@@ -630,17 +677,20 @@ model Branch {
 **Add audit trail to:** roles, permissions, user_roles, role_permissions
 
 **Step 1.3: Generate Migrations**
+
 ```bash
 npx prisma migrate dev --name add-audit-trails-to-existing-tables
 npx prisma migrate dev --name extend-branches-for-warehouse-features
 ```
 
 **Step 1.4: Update Application Code**
+
 - Update all delete operations to use soft delete
 - Add createdBy/updatedBy to all create/update operations
 - Add deletedAt filter to all queries
 
 **Step 1.5: Extend Permissions**
+
 ```sql
 -- Add ERP module permissions
 INSERT INTO permissions (resource, action, scope) VALUES
@@ -661,6 +711,7 @@ INSERT INTO permissions (resource, action, scope) VALUES
 ```
 
 **Deliverables:**
+
 - ✅ Extended profiles table
 - ✅ Extended branches table
 - ✅ Audit trails on all existing tables
@@ -674,30 +725,36 @@ INSERT INTO permissions (resource, action, scope) VALUES
 ### Phase 2: Master Data Tables (Week 2)
 
 **Step 2.1: Create Customer Management**
+
 - customers (profileId → profiles.id)
 - customer_contacts
 
 **Step 2.2: Create Employee Management**
+
 - employees (profileId → profiles.id, branchId → branches.id)
 - employee_salaries
 - job_titles
 
 **Step 2.3: Create Supplier Management**
+
 - supplier_categories
 - suppliers
 - supplier_contacts
 
 **Step 2.4: Create Business Partner Management**
+
 - business_partners (profileId → profiles.id, branchId → branches.id)
 - sales_channels
 - discounts
 
 **Step 2.5: Create Support Tables**
+
 - payment_methods
 - problem_categories
 - purchase_order_cost_types
 
 **Step 2.6: Seed Data**
+
 ```sql
 -- Job Titles
 INSERT INTO job_titles (name) VALUES
@@ -714,6 +771,7 @@ INSERT INTO payment_methods (name) VALUES
 ```
 
 **Deliverables:**
+
 - ✅ 15 master data tables created
 - ✅ All with audit trail columns
 - ✅ Seed data loaded
@@ -725,27 +783,33 @@ INSERT INTO payment_methods (name) VALUES
 ### Phase 3: Inventory Module (Week 3)
 
 **Step 3.1: Inventory Core**
+
 - units, item_categories, items
 - inventory_items (branchId → branches.id)
 - shelf_locations (branchId → branches.id)
 
 **Step 3.2: Variations & Pricing**
+
 - variation_names, variation_attributes, inventory_item_variations
 - price_levels, item_price_levels
 
 **Step 3.3: Packages & BOM**
+
 - item_packages, item_package_bom
 - production_batches
 - item_machine_compatibilities
 
 **Step 3.4: Assets**
+
 - assets
 
 **Step 3.5: Machine Catalog**
+
 - machine_categories, machine_catalog
 - customer_machines, included_accessory_types
 
 **Deliverables:**
+
 - ✅ 20 inventory tables created
 - ✅ Inventory features enabled on HQ branch
 - ✅ Test items created
@@ -757,26 +821,32 @@ INSERT INTO payment_methods (name) VALUES
 ### Phase 4: Stock Management (Week 4)
 
 **Step 4.1: Stock Movement**
+
 - movement_types
 - stock_movements (branchId, fromBranchId, toBranchId → branches.id)
 
 **Step 4.2: Stock Adjustments**
+
 - stock_adjustments (branchId → branches.id)
 - stock_adjustment_items
 
 **Step 4.3: Stock Opname (Physical Count)**
+
 - stock_opname (branchId → branches.id)
 - stock_opname_items
 
 **Step 4.4: Stock Alerts & Expenses**
+
 - stock_alerts
 - expenses
 
 **Step 4.5: Views & Functions**
+
 - v_inventory_valuation_summary
 - v_stock_movement_analytics
 
 **Deliverables:**
+
 - ✅ 8 stock management tables
 - ✅ Stock movement tracking functional
 - ✅ Stock alerts configured
@@ -788,21 +858,25 @@ INSERT INTO payment_methods (name) VALUES
 ### Phase 5: Transaction Modules (Week 5-6)
 
 **Step 5.1: Purchase Orders (Week 5)**
+
 - purchase_orders (branchId → branches.id)
 - purchase_order_items
 - purchase_order_costs
 
 **Step 5.2: Sales Orders**
+
 - sales_orders (branchId → branches.id)
 - sales_order_items
 
 **Step 5.3: POS Module**
+
 - cashier_shifts (branchId → branches.id)
 - pos_transactions (branchId → branches.id)
 - pos_transaction_items
 - pos_payments
 
 **Step 5.4: Service Module (Week 6)**
+
 - services, service_costs, service_inventories
 - service_internal_cost_catalog, service_external_cost_catalog
 - service_orders (branchId → branches.id)
@@ -810,11 +884,13 @@ INSERT INTO payment_methods (name) VALUES
 - service_internal_costs, service_external_costs
 
 **Step 5.5: Service Support**
+
 - warranty_claims
 - employee_compensation
 - customer_feedback
 
 **Deliverables:**
+
 - ✅ 19 transaction tables
 - ✅ Purchase → stock integration
 - ✅ Sales → stock integration
@@ -827,11 +903,13 @@ INSERT INTO payment_methods (name) VALUES
 ### Phase 6: Partner Commission & Rental (Week 7)
 
 **Step 6.1: Partner Commissions**
+
 - partner_commissions
 - partner_invoices, partner_invoice_items
 - partner_payments
 
 **Step 6.2: Rental Management**
+
 - rental_schemes
 - rental_equipment_packages, rental_equipment_package_items
 - rental_damage_charges
@@ -839,12 +917,14 @@ INSERT INTO payment_methods (name) VALUES
 - rental_transaction_items
 
 **Step 6.3: Commission Calculation Triggers**
+
 - Trigger for sales_order commission
 - Trigger for pos_transaction commission
 - Trigger for service_order commission
 - Trigger for rental_transaction commission
 
 **Deliverables:**
+
 - ✅ 10 commission/rental tables
 - ✅ Commission calculation automated
 - ✅ Rental management functional
@@ -856,27 +936,32 @@ INSERT INTO payment_methods (name) VALUES
 ### Phase 7: Testing & Optimization (Week 8)
 
 **Step 7.1: Data Integrity Testing**
+
 - Verify all foreign keys work
 - Test cascade operations
 - Validate constraints
 
 **Step 7.2: Business Logic Testing**
+
 - Stock movements update inventory correctly
 - Commission calculations accurate
 - Service order totals correct
 - Rental damage charges apply
 
 **Step 7.3: Performance Optimization**
+
 - Add missing indexes
 - Optimize slow queries
 - Materialize complex views if needed
 
 **Step 7.4: Documentation**
+
 - Update API documentation
 - Create user guides
 - Document business rules
 
 **Deliverables:**
+
 - ✅ All tests passing
 - ✅ Performance optimized
 - ✅ Documentation complete
@@ -1190,27 +1275,27 @@ model InventoryItem {
 
 ### High-Priority Risks
 
-| Risk | Probability | Impact | Mitigation |
-|------|-------------|--------|------------|
-| **Breaking existing app functionality** | Medium | High | Thorough testing, phased rollout, feature flags |
-| **Data inconsistency during migration** | Low | High | Database backup, transaction-based migrations, validation queries |
-| **Performance degradation with large dataset** | Medium | Medium | Proper indexing, query optimization, caching strategy |
-| **Foreign key constraint violations** | Low | High | Careful FK mapping, test migrations on copy of production data |
+| Risk                                           | Probability | Impact | Mitigation                                                        |
+| ---------------------------------------------- | ----------- | ------ | ----------------------------------------------------------------- |
+| **Breaking existing app functionality**        | Medium      | High   | Thorough testing, phased rollout, feature flags                   |
+| **Data inconsistency during migration**        | Low         | High   | Database backup, transaction-based migrations, validation queries |
+| **Performance degradation with large dataset** | Medium      | Medium | Proper indexing, query optimization, caching strategy             |
+| **Foreign key constraint violations**          | Low         | High   | Careful FK mapping, test migrations on copy of production data    |
 
 ### Medium-Priority Risks
 
-| Risk | Probability | Impact | Mitigation |
-|------|-------------|--------|------------|
-| **User confusion with new features** | Medium | Medium | User training, documentation, gradual feature rollout |
-| **Audit trail overhead** | Low | Medium | Optimize audit queries, consider async logging for high-volume tables |
-| **Complex migration rollback** | Low | Medium | Snapshot-based rollback, maintain old codebase until stable |
+| Risk                                 | Probability | Impact | Mitigation                                                            |
+| ------------------------------------ | ----------- | ------ | --------------------------------------------------------------------- |
+| **User confusion with new features** | Medium      | Medium | User training, documentation, gradual feature rollout                 |
+| **Audit trail overhead**             | Low         | Medium | Optimize audit queries, consider async logging for high-volume tables |
+| **Complex migration rollback**       | Low         | Medium | Snapshot-based rollback, maintain old codebase until stable           |
 
 ### Low-Priority Risks
 
-| Risk | Probability | Impact | Mitigation |
-|------|-------------|--------|------------|
-| **Soft delete query performance** | Low | Low | Proper indexing on deletedAt, consider partial indexes |
-| **Storage overhead from soft delete** | Low | Low | Archive old deleted records periodically |
+| Risk                                  | Probability | Impact | Mitigation                                             |
+| ------------------------------------- | ----------- | ------ | ------------------------------------------------------ |
+| **Soft delete query performance**     | Low         | Low    | Proper indexing on deletedAt, consider partial indexes |
+| **Storage overhead from soft delete** | Low         | Low    | Archive old deleted records periodically               |
 
 ---
 
@@ -1254,6 +1339,7 @@ model InventoryItem {
 ### Pre-Migration Safety Measures
 
 1. **Full Database Backup:**
+
    ```bash
    pg_dump -h <host> -U <user> -d <database> -F c -b -v -f erp_pre_migration_backup.dump
    ```
@@ -1271,6 +1357,7 @@ model InventoryItem {
 ### Rollback Procedure (If Needed)
 
 **Option 1: Schema-Only Rollback (Minimal Impact)**
+
 ```bash
 # Revert migrations
 npx prisma migrate resolve --rolled-back <migration-name>
@@ -1280,6 +1367,7 @@ psql -h <host> -U <user> -d <database> -f schema_backup.sql
 ```
 
 **Option 2: Full Database Restore (Complete Rollback)**
+
 ```bash
 # Restore from dump
 pg_restore -h <host> -U <user> -d <database> -c erp_pre_migration_backup.dump
@@ -1288,6 +1376,7 @@ pg_restore -h <host> -U <user> -d <database> -c erp_pre_migration_backup.dump
 ```
 
 **Option 3: Application Code Rollback**
+
 ```bash
 # Checkout pre-integration tag
 git checkout pre-erp-integration
@@ -1300,6 +1389,7 @@ npm run deploy
 ### Rollback Decision Criteria
 
 **Trigger rollback if:**
+
 - Data corruption detected
 - Critical functionality broken
 - Performance degradation > 50%
@@ -1307,6 +1397,7 @@ npm run deploy
 - Unresolvable migration errors
 
 **Do NOT rollback for:**
+
 - Minor UI bugs (fix forward)
 - Single feature not working (disable feature flag)
 - Performance issues on specific query (optimize query)
@@ -1329,6 +1420,7 @@ npm run deploy
 ### Stakeholder Approval Required
 
 **Before proceeding with implementation, confirm:**
+
 - [ ] Integration strategy approved (extend existing, not replace)
 - [ ] Phased rollout timeline acceptable (7-8 weeks)
 - [ ] Warehouse → Branch mapping approved
@@ -1338,12 +1430,14 @@ npm run deploy
 ### Resources Needed
 
 **Development Team:**
+
 - Database Administrator: 40 hours
 - Backend Developer: 60 hours
 - Frontend Developer: 40 hours (UI updates)
 - QA Tester: 30 hours
 
 **Tools & Infrastructure:**
+
 - Supabase database (existing)
 - Staging environment (optional, for testing)
 - Migration scripts
@@ -1353,24 +1447,25 @@ npm run deploy
 
 ## APPENDIX A: GLOSSARY
 
-| Term | Definition |
-|------|------------|
-| **Audit Trail** | Record of who created/updated/deleted a record and when |
+| Term            | Definition                                                                         |
+| --------------- | ---------------------------------------------------------------------------------- |
+| **Audit Trail** | Record of who created/updated/deleted a record and when                            |
 | **Soft Delete** | Marking records as deleted (deletedAt timestamp) instead of removing from database |
-| **Hard Delete** | Permanently removing records from database (NOT recommended) |
-| **RBAC** | Role-Based Access Control - permission system based on user roles |
-| **FK** | Foreign Key - reference to another table's primary key |
-| **ERP** | Enterprise Resource Planning - integrated business management system |
-| **Warehouse** | Physical stock storage location (mapped to Branch in this integration) |
-| **Branch** | Organizational location (can also serve as warehouse with inventory features) |
-| **Profile** | Extended user data linked to Supabase auth user |
-| **DTO** | Data Transfer Object - object for transferring data between layers |
+| **Hard Delete** | Permanently removing records from database (NOT recommended)                       |
+| **RBAC**        | Role-Based Access Control - permission system based on user roles                  |
+| **FK**          | Foreign Key - reference to another table's primary key                             |
+| **ERP**         | Enterprise Resource Planning - integrated business management system               |
+| **Warehouse**   | Physical stock storage location (mapped to Branch in this integration)             |
+| **Branch**      | Organizational location (can also serve as warehouse with inventory features)      |
+| **Profile**     | Extended user data linked to Supabase auth user                                    |
+| **DTO**         | Data Transfer Object - object for transferring data between layers                 |
 
 ---
 
 ## APPENDIX B: REFERENCE DOCUMENTS
 
 **Planning Documents:**
+
 1. `UNDERSTANDING.md` - Complete ERP database architecture analysis
 2. `CURRENT_STATE.md` - Baseline inventory (73 ERP tables, 85 functions, 92 triggers, 50 views)
 3. `GAP_ANALYSIS.md` - 27 identified gaps (P0-P3)
@@ -1380,10 +1475,12 @@ npm run deploy
 7. `ERP_INTEGRATION_PLAN.md` - **This document** (supersedes original deployment strategy)
 
 **SQL Files:**
+
 1. `01_erp_database_schema.sql` - Master data & inventory (40 tables)
 2. `02_erp_database_schema.sql` - Transactions & operations (33 tables)
 
 **Application Code:**
+
 - `prisma/schema.prisma` - Current Prisma schema (to be extended)
 - `features/*/` - Feature-based application structure
 
@@ -1391,12 +1488,12 @@ npm run deploy
 
 ## DOCUMENT VERSION HISTORY
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0 | 2025-11-22 | AI Assistant | Initial integration plan created based on user clarification that ERP is feature addition to existing app, not replacement |
+| Version | Date       | Author       | Changes                                                                                                                    |
+| ------- | ---------- | ------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| 1.0     | 2025-11-22 | AI Assistant | Initial integration plan created based on user clarification that ERP is feature addition to existing app, not replacement |
 
 ---
 
 **END OF ERP INTEGRATION PLAN**
 
-*For questions or clarifications, refer to the GitHub issues or consult the development team.*
+_For questions or clarifications, refer to the GitHub issues or consult the development team._

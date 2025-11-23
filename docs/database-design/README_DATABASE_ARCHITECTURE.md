@@ -15,6 +15,7 @@ Comprehensive PostgreSQL database system for coffee machine service business wit
 ## 🏗️ MODULAR STRUCTURE
 
 ### File Organization
+
 ```
 ├── 01_erp_database_schema.sql    # Master Data & Inventory (4,728 lines)
 │   ├── Base Layer (user_profiles)
@@ -37,6 +38,7 @@ Comprehensive PostgreSQL database system for coffee machine service business wit
 ## 🎯 CORE BUSINESS MODULES
 
 ### 1. **CRM & USER MANAGEMENT**
+
 ```
 user_profiles (base auth extension)
 ├── customers (individual/company)
@@ -50,6 +52,7 @@ user_profiles (base auth extension)
 ```
 
 **Key Features:**
+
 - Dual customer type (individual/company)
 - Multi-contact per company
 - Referral agent tracking
@@ -58,6 +61,7 @@ user_profiles (base auth extension)
 ---
 
 ### 2. **INVENTORY MANAGEMENT**
+
 ```
 items (master products)
 ├── item_categories
@@ -74,6 +78,7 @@ items (master products)
 ```
 
 **Key Features:**
+
 - Multi-warehouse support
 - Variation management (JSONB)
 - Tiered pricing
@@ -81,6 +86,7 @@ items (master products)
 - Movement tracking from all sources
 
 **Stock Movement Sources:**
+
 - Purchase Orders (in)
 - Sales Orders (out)
 - Service Orders (out)
@@ -91,6 +97,7 @@ items (master products)
 ---
 
 ### 3. **MACHINE CATALOG**
+
 ```
 machine_categories
 └── machine_catalog
@@ -100,6 +107,7 @@ machine_categories
 ```
 
 **Key Features:**
+
 - Categorized machine types
 - Customer ownership history
 - Warranty tracking
@@ -108,6 +116,7 @@ machine_categories
 ---
 
 ### 4. **PURCHASING MODULE**
+
 ```
 purchase_orders
 ├── purchase_order_items
@@ -116,12 +125,14 @@ purchase_orders
 ```
 
 **Workflow:**
+
 ```
 draft → submitted → approved → partial_received → received
                                               └→ cancelled
 ```
 
 **Cost Allocation:**
+
 - Direct item costs
 - Additional costs (shipping, fees, insurance, customs)
 - Automatic stock movement creation on receipt
@@ -129,6 +140,7 @@ draft → submitted → approved → partial_received → received
 ---
 
 ### 5. **SALES MODULE**
+
 ```
 sales_orders
 ├── sales_order_items
@@ -137,12 +149,14 @@ sales_orders
 ```
 
 **Workflow:**
+
 ```
 draft → confirmed → processing → ready_to_ship → shipped → delivered → completed
                                                                     └→ cancelled
 ```
 
 **Features:**
+
 - Multi-channel support
 - Customer-level discounts
 - Payment tracking
@@ -151,6 +165,7 @@ draft → confirmed → processing → ready_to_ship → shipped → delivered �
 ---
 
 ### 6. **POS MODULE**
+
 ```
 cashier_shifts
 └── pos_transactions
@@ -159,6 +174,7 @@ cashier_shifts
 ```
 
 **Key Features:**
+
 - Shift-based operations
 - Multiple payment methods
 - Real-time inventory sync
@@ -167,6 +183,7 @@ cashier_shifts
 ---
 
 ### 7. **SERVICE MANAGEMENT** (★ CORE FOCUS)
+
 ```
 service_orders (header)
 ├── service_order_items (spareparts)
@@ -177,6 +194,7 @@ service_orders (header)
 ```
 
 **Service Types:**
+
 1. `customer_repair` - Paid repair/service
 2. `warranty_claim` - Under warranty (free/partial)
 3. `internal_maintenance` - Company asset maintenance
@@ -184,10 +202,12 @@ service_orders (header)
 5. `rework` - Redo due to technician error
 
 **Service Locations:**
+
 - `workshop` - Customer brings machine
 - `onsite` - Technician goes to customer
 
 **Workflow:**
+
 ```
 draft → confirmed → assigned → diagnostic → in_progress → on_hold
                                                         ↓
@@ -197,6 +217,7 @@ draft → confirmed → assigned → diagnostic → in_progress → on_hold
 ```
 
 **Cost Structure:**
+
 ```
 SERVICE ORDER TOTAL
 ├── Parts Costs (inventory items)
@@ -221,12 +242,14 @@ SERVICE ORDER TOTAL
 ```
 
 **Technician Compensation:**
+
 - Per-service rates from `internal_cost_catalog`
 - Automatic calculation via triggers
 - Payment tracking per service
 - Monthly aggregation via `employee_compensation`
 
 **External Vendor Integration:**
+
 ```
 external_service_catalog (calibration, testing, certification)
 └── service_external_costs
@@ -240,6 +263,7 @@ external_service_catalog (calibration, testing, certification)
 ---
 
 ### 8. **PRODUCTION MODULE**
+
 ```
 item_packages (assembly items)
 └── item_package_bom (bill of materials)
@@ -247,6 +271,7 @@ item_packages (assembly items)
 ```
 
 **Key Features:**
+
 - Assembly item definition
 - BOM management
 - Batch production tracking
@@ -255,21 +280,24 @@ item_packages (assembly items)
 ---
 
 ### 9. **RENTAL MODULE** (★ EXPANDED)
-`````
+
+```
 rental_schemes (master - rental types)
 ├── rental_equipment_packages (bundled equipment sets)
 │   └── rental_equipment_package_items (package contents)
 ├── rental_damage_charges (damage cost templates)
 └── rental_transactions
     └── rental_transaction_items (with damage tracking)
-`````
+```
 
 **Rental Schemes:**
+
 - `free_with_limit` - Gratis N hari dengan min. pembelian
 - `daily` - Harian dengan rate per hari
 - `package` - Paket (mingguan/bulanan) dengan durasi tetap
 
 **Package Features:**
+
 - Bundle multiple assets dengan harga paket
 - Auto-calculate discount vs individual rental
 - Track active rentals & availability slots
@@ -277,6 +305,7 @@ rental_schemes (master - rental types)
 - Primary/optional item designation
 
 **Damage Management:**
+
 - 4 damage types: minor → major → total_loss → lost
 - 3 calculation methods: fixed, percentage, actual_cost
 - Insurance & liability support
@@ -284,18 +313,20 @@ rental_schemes (master - rental types)
 - Photo requirements & assessment guidelines
 
 **Cost Structure:**
-`````
+
+```
 RENTAL TOTAL
 ├── Base Rental Fee (from scheme)
 ├── Penalty Charges (late return)
 ├── Damage Charges (from damage_charges template)
 ├── Discount Amount
 └── Deposit (refundable)
-`````
+```
 
 ---
 
 ### 10. **PARTNER MANAGEMENT**
+
 ```
 business_partners (referral/collector)
 └── partner_commissions
@@ -305,6 +336,7 @@ business_partners (referral/collector)
 ```
 
 **Commission Tracking:**
+
 - Automatic calculation from sales/service orders
 - Invoice generation
 - Payment reconciliation
@@ -315,6 +347,7 @@ business_partners (referral/collector)
 ## 🔧 TECHNICAL ARCHITECTURE
 
 ### Data Types & Standards
+
 ```sql
 -- Primary Keys
 id UUID PRIMARY KEY DEFAULT gen_random_uuid()
@@ -332,6 +365,7 @@ CREATE INDEX idx_{table}_deleted_at ON {table}(deleted_at) WHERE deleted_at IS N
 ```
 
 ### Naming Conventions
+
 ```
 Tables:          snake_case (plural: customers, items)
 Columns:         snake_case (user_id, created_at)
@@ -344,6 +378,7 @@ ENUMs:           {context}_type/status
 ```
 
 ### ENUM Types (18 types)
+
 ```sql
 -- Customer & Business
 customer_type: individual, company
@@ -387,6 +422,7 @@ damage_type_enum: minor_damage, major_damage, total_loss, lost
 ## 🔄 CRITICAL TRIGGERS & AUTOMATION
 
 ### 1. **Stock Movement Triggers**
+
 ```sql
 -- Automatic stock alert checking
 trg_stock_movements_check_alerts
@@ -396,6 +432,7 @@ trg_stock_movements_check_alerts
 ```
 
 ### 2. **Service Order Calculation Triggers**
+
 ```sql
 -- Auto-calculate totals on service_order_items
 trg_service_order_items_calculate
@@ -414,6 +451,7 @@ trg_service_orders_recalculate_totals
 ```
 
 ### 3. **Purchase Order Triggers**
+
 ```sql
 -- Recalculate PO totals on item changes
 trg_purchase_order_items_update_totals
@@ -423,7 +461,8 @@ trg_purchase_order_costs_update_totals
 ```
 
 ### 4. **Rental Package Triggers**
-````sql
+
+```sql
 -- Auto-calculate package discount
 trg_calculate_package_discount
 - Calculate discount_percentage from individual_price_sum vs package_price
@@ -439,10 +478,11 @@ trg_update_package_price_sum (insert/update/delete)
 -- Auto-set line numbers
 trg_set_package_item_line_number
 - Auto-assign line_number for package items
-````
+```
 
 ### 5. **Rental Validation Triggers**
-````sql
+
+```sql
 -- Validate scheme fields
 trg_validate_rental_scheme_fields
 - Validate scheme_type specific requirements (duration, free_limit, etc)
@@ -454,13 +494,14 @@ trg_validate_damage_charge_calculation
 -- Validate package item asset
 trg_validate_package_item_asset
 - Check asset availability and condition requirements
-````
+```
 
 ---
 
 ## 📊 CRITICAL VIEWS (30+ views)
 
 ### Inventory Views
+
 - `v_current_stock` - Real-time stock levels
 - `v_inventory_valuation` - Stock value by warehouse
 - `v_low_stock_items` - Items below minimum
@@ -469,6 +510,7 @@ trg_validate_package_item_asset
 - `v_stock_alert_summary` - Dashboard metrics
 
 ### Service Order Views
+
 - `v_service_order_summary` - Order list with key metrics
 - `v_service_order_details` - Complete order information
 - `v_service_order_items` - Sparepart details
@@ -479,16 +521,19 @@ trg_validate_package_item_asset
 - `v_technician_workload` - Performance metrics
 
 ### Purchase Order Views
+
 - `v_purchase_order_summary` - PO list with totals
 - `v_purchase_order_details` - Complete PO information
 - `v_purchase_order_items` - Item details with costs
 
 ### Sales & POS Views
+
 - `v_sales_order_summary` - Sales order list
 - `v_sales_order_details` - Complete sales information
 - `v_pos_transaction_summary` - POS transaction list
 
 ### Rental Views
+
 - `v_rental_schemes_active` - Active schemes with pricing display
 - `v_rental_schemes_summary` - Scheme usage statistics
 - `v_rental_packages_available` - Available packages with slots
@@ -500,12 +545,12 @@ trg_validate_package_item_asset
 - `v_rental_package_items_details` - Package items with assets
 - `v_package_composition_summary` - Package composition stats
 
-
 ---
 
 ## 🔧 CRITICAL FUNCTIONS (Business Logic)
 
 ### Rental Functions
+
 ```sql
 -- Validate scheme fields based on type
 validate_rental_scheme_fields()
@@ -536,26 +581,32 @@ update_package_individual_price_sum()
 ```
 
 ---
+
 ## 🌱 SEED DATA PROVIDED
 
 ### Rental Module
+
 **rental_schemes:** 6 schemes
+
 - FREE_3D, FREE_7D (gratis dengan min. pembelian)
 - DAILY (harian Rp 100k)
 - WEEKLY, BIWEEKLY, MONTHLY (paket 7/14/30 hari)
 
 **rental_equipment_packages:** 3 packages
+
 - PKG-ESPRESSO-BASIC (pemula)
 - PKG-ESPRESSO-PRO (profesional)
 - PKG-GRINDER-DUAL (double grinder)
 
 **rental_damage_charges:** 12 damage types
+
 - Minor: scratch, knob broken (Rp 100k-250k)
 - Major: portafilter, pump, burr (Rp 500k-2M)
 - Total loss: water/fire damage (80-100% asset value)
 - Lost: equipment not returned (100% asset value)
 
 **purchase_order_cost_types:** 10 cost types
+
 - SHIPPING, SERVICE_FEE, ADMIN_FEE, INSURANCE, etc.
 
 ---
@@ -563,6 +614,7 @@ update_package_individual_price_sum()
 ## 🔗 CROSS-FILE DEPENDENCIES
 
 ### File 01 → File 02 (Valid References)
+
 ```
 stock_movements.reference_type polymorphic:
 ├── 'purchase_order' → purchase_orders ✅
@@ -578,6 +630,7 @@ rental
 ```
 
 ### File 02 → File 01 (Valid References)
+
 ```
 Purchase Orders:
 ├── supplier_id → suppliers ✅
@@ -607,6 +660,7 @@ POS:
 ## 📝 IMPLEMENTATION STATUS
 
 ### ✅ Completed
+
 - [x] Base Layer (user_profiles)
 - [x] CRM Module (customers, employees)
 - [x] Supplier Management
@@ -632,8 +686,8 @@ POS:
   - [x] Auto-update package availability
   - [x] Damage cost calculation functions
 
-
 ### 🚧 TODO (Documented in Files)
+
 ```
 File 01:
 - [ ] stock_reservations (reserve for orders)
@@ -647,6 +701,7 @@ File 02:
 ```
 
 ### 🔮 Future Expansion
+
 ```
 - discount_items (item-specific discounts)
 - tiered_pricing (quantity-based pricing)
@@ -664,19 +719,23 @@ File 02:
 ## 💡 DESIGN PRINCIPLES
 
 ### 1. **Hybrid Approach**
+
 - Relational integrity for core business logic
 - JSONB for flexible/variable data (notes, specs, metadata)
 
 ### 2. **Comprehensive vs Fragmented**
+
 - Balance between maintainability and completeness
 - Modular files but integrated dependencies
 
 ### 3. **Automatic Calculation**
+
 - Triggers handle totals, subtotals, taxes
 - Reduce manual calculation errors
 - Maintain data consistency
 
 ### 4. **Soft Delete Pattern**
+
 ```sql
 deleted_by_user_id UUID
 deleted_at TIMESTAMPTZ
@@ -684,32 +743,39 @@ WHERE deleted_at IS NULL  -- All queries filter soft-deleted
 ```
 
 ### 5. **Audit Trail**
+
 - WHO created/updated/deleted
 - WHEN action occurred
 - Full history preservation
 
 ### 6. **Polymorphic References**
+
 ```sql
 reference_type VARCHAR(50)  -- 'purchase_order', 'sales_order', etc
 reference_id UUID           -- ID of referenced record
 ```
+
 ### 7. **Array Support for Flexibility**
-`````sql
+
+```sql
 replacement_asset_ids UUID[]  -- Multiple replacement options
 photo_requirements JSONB      -- Dynamic photo requirements
 tags JSONB                     -- Flexible tagging
-`````
+```
+
 - Arrays untuk multi-value relationships
 - JSONB untuk semi-structured data
 - GIN indexes untuk array/JSONB queries
 
 ### 8. **Automatic Availability Tracking**
+
 - Package availability updated real-time
 - Asset allocation checking
 - Replacement asset suggestions
 - Prevents double-booking
 
 ### 9. **Polymorphic Damage Costing**
+
 - Fixed amount (simple damages)
 - Percentage of asset value (total loss)
 - Actual repair cost (complex repairs)
@@ -720,6 +786,7 @@ tags JSONB                     -- Flexible tagging
 ## 🎨 SERVICE ORDER WORKFLOW (Primary Focus)
 
 ### Reception Phase
+
 ```
 1. Customer brings machine / Request onsite service
 2. Create service_order (draft)
@@ -729,6 +796,7 @@ tags JSONB                     -- Flexible tagging
 ```
 
 ### Diagnostic Phase
+
 ```
 1. Status: diagnostic
 2. Technician inspects machine
@@ -739,6 +807,7 @@ tags JSONB                     -- Flexible tagging
 ```
 
 ### Quotation Phase (if needed)
+
 ```
 IF total_amount > quotation_threshold:
     1. Generate quotation
@@ -748,6 +817,7 @@ IF total_amount > quotation_threshold:
 ```
 
 ### Repair Phase
+
 ```
 1. Status: in_progress
 2. Consume parts (stock_movements out)
@@ -757,6 +827,7 @@ IF total_amount > quotation_threshold:
 ```
 
 ### Quality Control
+
 ```
 1. Status: completed
 2. QC check (qc_by_user_id)
@@ -766,6 +837,7 @@ IF failed:
 ```
 
 ### Invoicing & Payment
+
 ```
 1. Status: invoiced
 2. Generate invoice
@@ -776,6 +848,7 @@ IF failed:
 ```
 
 ### Technician Compensation
+
 ```
 1. service_internal_costs tracks per-service work
 2. Automatic calculation: hours × technician_rate
@@ -788,6 +861,7 @@ IF failed:
 ## 🎨 RENTAL WORKFLOW
 
 ### Package Creation Phase
+
 ```
 1. Create rental_schemes (define pricing model)
 2. Create rental_equipment_packages (bundle definition)
@@ -795,10 +869,11 @@ IF failed:
 4. System auto-calculates:
    - individual_price_sum (sum of items)
    - discount_percentage (package vs individual)
-````
+```
 
 ### Rental Booking Phase
-`````
+
+```
 1. Customer selects package/individual rental
 2. Check availability: check_package_availability()
 3. If item unavailable, find replacement: find_replacement_asset()
@@ -806,18 +881,20 @@ IF failed:
 5. Add rental_transaction_items with condition photos
 6. Calculate: base_fee, deposit, total_amount
 7. Status: draft → confirmed
-`````
+```
 
 ### Active Rental Phase
-`````
+
+```
 1. Status: confirmed → active (on rental_start_date)
 2. Track: actual_duration_days, overdue_days
 3. System auto-updates: package current_active_rentals
 4. Monitor: rental_end_date for overdue detection
-`````
+```
 
 ### Return & Settlement Phase
-`````
+
+```
 1. Customer returns equipment
 2. Inspect condition: compare condition_at_return vs condition_at_rental
 3. IF damaged:
@@ -829,10 +906,11 @@ IF failed:
    - Total = base_fee + penalties + damages - discount
    - Return deposit (if applicable)
 6. Status: returned → completed
-`````
+```
 
 ### Damage Assessment Workflow
-`````
+
+```
 IF has_damage = true:
    1. Identify damage_type (minor/major/total_loss/lost)
    2. Get applicable charge from rental_damage_charges
@@ -843,18 +921,20 @@ IF has_damage = true:
    4. Apply insurance deductible (if covered)
    5. Apply customer_liability_percentage
    6. Record in rental_transaction_items.damage_charge_amount
-`````
+```
 
 ---
 
 ## 🔐 SECURITY & ACCESS
 
 ### Row Level Security (RLS)
+
 - Implement per company policy
 - User-based data access
 - Role-based permissions
 
 ### Sensitive Data
+
 - Passwords: Handled by auth.users (Supabase)
 - Financial: Restrict access by role
 - Customer PII: GDPR-ready structure
@@ -864,6 +944,7 @@ IF has_damage = true:
 ## 📈 PERFORMANCE CONSIDERATIONS
 
 ### Indexing Strategy
+
 ```sql
 -- Primary lookups
 CREATE INDEX idx_{table}_deleted_at WHERE deleted_at IS NULL
@@ -878,11 +959,13 @@ CREATE INDEX idx_{table}_{col} WHERE {filter_condition}
 ```
 
 ### View Performance
+
 - Views denormalize for read performance
 - No computed columns in base tables
 - Triggers maintain calculated fields
 
 ### Query Optimization
+
 - Use views for complex queries
 - Leverage indexed columns
 - Avoid N+1 queries with JOINs
@@ -892,6 +975,7 @@ CREATE INDEX idx_{table}_{col} WHERE {filter_condition}
 ## 🧪 DATA VALIDATION
 
 ### Check Constraints
+
 ```sql
 -- Quantity validations
 CHECK (quantity > 0)
@@ -905,12 +989,13 @@ CHECK (end_date > start_date)
 
 -- Conditional validations
 CHECK (
-    customer_type = 'individual' OR 
+    customer_type = 'individual' OR
     (customer_type = 'company' AND company_name IS NOT NULL)
 )
 ```
 
 ### Foreign Key Integrity
+
 - CASCADE delete for dependent records
 - RESTRICT delete for referenced master data
 
@@ -919,6 +1004,7 @@ CHECK (
 ## 📚 USAGE EXAMPLES (In Files)
 
 Each module includes comprehensive usage examples:
+
 - INSERT operations
 - UPDATE workflows
 - Complex queries
@@ -927,6 +1013,7 @@ Each module includes comprehensive usage examples:
 - Trigger behavior
 
 **Location:**
+
 - Lines 4619-4727 in File 01 (Stock Alerts)
 - Lines 6613-6656 in File 02 (Service Orders)
 
@@ -935,6 +1022,7 @@ Each module includes comprehensive usage examples:
 ## 🚀 DEPLOYMENT NOTES
 
 ### Prerequisites
+
 ```
 PostgreSQL: 14+
 Extensions: uuid-ossp (for gen_random_uuid)
@@ -942,6 +1030,7 @@ Auth: Supabase auth.users or custom auth table
 ```
 
 ### Deployment Order
+
 ```bash
 1. Execute 01_erp_database_schema.sql
    - Creates base layer
@@ -962,6 +1051,7 @@ Auth: Supabase auth.users or custom auth table
 ```
 
 ### Migration Strategy
+
 - Use soft deletes for data preservation
 - Version control schema changes
 - Test in staging environment
@@ -1002,18 +1092,21 @@ Auth: Supabase auth.users or custom auth table
 ## 📞 SUPPORT & MAINTENANCE
 
 ### Documentation
+
 - Inline comments for complex logic
 - View descriptions
 - Function parameter documentation
 - Usage examples
 
 ### Monitoring
+
 - Stock alerts for inventory issues
 - Performance tracking for service orders
 - Commission calculation accuracy
 - Payment reconciliation
 
 ### Troubleshooting
+
 - Check deleted_at for missing records
 - Verify foreign key relationships
 - Review trigger execution
@@ -1024,6 +1117,7 @@ Auth: Supabase auth.users or custom auth table
 ## 🏆 BEST PRACTICES
 
 ### When Adding New Tables
+
 1. Follow naming conventions
 2. Include audit trail columns
 3. Add soft delete support
@@ -1034,6 +1128,7 @@ Auth: Supabase auth.users or custom auth table
 8. Document usage examples
 
 ### When Adding New Modules
+
 1. Define ENUMs first
 2. Create master data tables
 3. Create transaction headers

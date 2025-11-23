@@ -1,10 +1,10 @@
-'use client';
+'use client'
 
-import { useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
-import { Trash2 } from 'lucide-react';
-import { deleteUserAction } from '../actions';
-import { Button } from '@/components/ui/button';
+import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { Trash2 } from 'lucide-react'
+import { deleteUserAction } from '../actions'
+import { Button } from '@/components/ui/button'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,35 +15,35 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
-import { Alert } from '@/components/ui/alert';
+} from '@/components/ui/alert-dialog'
+import { Alert } from '@/components/ui/alert'
 
 type DeleteUserButtonProps = {
-  userId: string;
-  userName: string;
-};
+  userId: string
+  userName: string
+}
 
 export function DeleteUserButton({ userId, userName }: DeleteUserButtonProps) {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string>('');
-  const [open, setOpen] = useState(false);
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
+  const [error, setError] = useState<string>('')
+  const [open, setOpen] = useState(false)
 
   const handleDelete = () => {
-    setError('');
+    setError('')
 
     startTransition(async () => {
-      const result = await deleteUserAction(userId);
+      const result = await deleteUserAction(userId)
 
       if (!result.success) {
-        setError(result.error || 'Failed to delete user');
+        setError(result.error || 'Failed to delete user')
       } else {
-        setOpen(false);
-        router.push('/users');
-        router.refresh();
+        setOpen(false)
+        router.push('/users')
+        router.refresh()
       }
-    });
-  };
+    })
+  }
 
   return (
     <>
@@ -56,7 +56,7 @@ export function DeleteUserButton({ userId, userName }: DeleteUserButtonProps) {
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogTrigger asChild>
           <Button variant="destructive" disabled={isPending}>
-            <Trash2 className="h-4 w-4 mr-2" />
+            <Trash2 className="mr-2 h-4 w-4" />
             Delete User
           </Button>
         </AlertDialogTrigger>
@@ -72,9 +72,9 @@ export function DeleteUserButton({ userId, userName }: DeleteUserButtonProps) {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={(e) => {
-                e.preventDefault();
-                handleDelete();
+              onClick={e => {
+                e.preventDefault()
+                handleDelete()
               }}
               disabled={isPending}
               className="bg-red-600 hover:bg-red-700"
@@ -85,5 +85,5 @@ export function DeleteUserButton({ userId, userName }: DeleteUserButtonProps) {
         </AlertDialogContent>
       </AlertDialog>
     </>
-  );
+  )
 }

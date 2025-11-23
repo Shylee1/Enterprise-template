@@ -3,15 +3,18 @@
 ## Completed Tasks
 
 ### Issue #9: [P2] Fix Dev Tools Permission Matrix (2025-11-21)
+
 **Status:** ✅ Completed
 
 **Problems Fixed:**
+
 - Removed non-existent 'reports' and 'tickets' tables from permission matrix
 - Excluded superadmin role from permission matrix (all-enabled by default)
 - Load actual role permissions from database
 - Visual feedback for unsaved changes (orange ring around changed toggles + warning message)
 
 **Changes Made:**
+
 1. **Database Seed (prisma/seed.ts)**
    - Updated resources from `['users', 'branches', 'roles', 'permissions', 'tickets', 'reports']`
    - To: `['users', 'branches', 'roles', 'permissions', 'audit_logs']`
@@ -36,9 +39,11 @@
 **Build Status:** ✅ Compiling successfully
 
 ### Issue #11: [P2] Clean Mismatched Permission Data (2025-11-21)
+
 **Status:** ✅ Completed
 
 **Actions Performed:**
+
 1. **Deleted Mismatched Permissions**
    - Removed 32 permissions for non-existent tables (reports: 16, tickets: 16)
    - Deleted 69 linked role_permission entries
@@ -52,12 +57,14 @@
    - User: 1 permission (users read - OWN scope)
 
 **Final State:**
+
 - ✅ Resources: audit_logs, branches, permissions, roles, users
 - ✅ Total Permissions: 80 (5 resources × 16 each)
 - ✅ Role Assignments: 77
 - ✅ All roles have correct permissions
 
 **Scripts Created:**
+
 - `scripts/cleanup-permissions.ts` - Clean mismatched data
 - `scripts/add-audit-logs-permissions.ts` - Add audit_logs permissions
 - `scripts/restore-role-permissions.ts` - Restore role assignments
@@ -66,14 +73,17 @@
 **Commit:** 0b3580a
 
 ### Issue #10: [P2] Role Management Tab in Dev Tools (2025-11-21)
+
 **Status:** ✅ Completed
 
 **Implemented:**
+
 - Full CRUD functionality for roles (Create, Read, Update, Delete)
 - New "Role Management" tab in Admin Dev Tools page
 - Super Admin only access control
 
 **Features:**
+
 1. **List Roles:**
    - Table showing all roles (SUPER_ADMIN excluded)
    - User count, permission count, level badges
@@ -100,23 +110,27 @@
    - Audit logging
 
 **Files Created:**
+
 - `features/admin/actions/role.actions.ts` (296 lines)
 - `features/admin/components/role-form.tsx` (257 lines)
 - `features/admin/components/role-management.tsx` (289 lines)
 
 **Files Modified:**
+
 - `features/admin/components/dev-tools-dashboard.tsx` (added tab)
 - `features/audit/services/audit.service.ts` (fixed null handling)
 
 **Commit:** 6d30eb3
 
 ### Issue #12: [P1] Fix: Add Audit Logging to Dev Tools Actions (2025-11-21)
+
 **Status:** ✅ Completed
 
 **Problem:**
 Critical security gap - dev tools actions were not logging to audit logs despite documentation claiming integration.
 
 **Actions Not Logged:**
+
 - ❌ updateRolePermissionsAction - Permission matrix changes
 - ❌ seedSampleDataAction - Test data creation
 - ❌ resetDatabaseAction - Database reset (destructive)
@@ -142,18 +156,21 @@ Critical security gap - dev tools actions were not logging to audit logs despite
    - Resource: `system_data`, Action: DELETE
 
 **Technical Changes:**
+
 - Added import: `logCreate, logUpdate, logDelete` from audit services
 - updateRolePermissionsAction: +25 lines (tracking + logging)
 - seedSampleDataAction: +17 lines (logging)
 - resetDatabaseAction: +19 lines (counting + logging)
 
 **Security Impact:**
+
 - ✅ Accountability: All Super Admin actions now traceable
 - ✅ Compliance: Meets audit logging requirements
 - ✅ Forensics: Complete trail for security investigations
 - ✅ Transparency: Permission changes are visible
 
 **Files Modified:**
+
 - `features/admin/actions/dev-tools.actions.ts` (+52 lines)
 
 **Build Status:** ✅ Passing
@@ -161,12 +178,14 @@ Critical security gap - dev tools actions were not logging to audit logs despite
 **Commit:** bcd5179
 
 ### ERP Database Implementation Planning - Completed (2025-11-22)
+
 **Status:** ✅ Completed
 
 **Objective:**
 Complete comprehensive planning for ERP database implementation to support coffee machine service and rental business operations.
 
 **Planning Documents Created:**
+
 1. **UNDERSTANDING.md** - Complete database architecture analysis
    - 73 tables across 12 modules
    - Critical workflows documented
@@ -200,11 +219,13 @@ Complete comprehensive planning for ERP database implementation to support coffe
    - Go-live checklist
 
 **Business Decisions Finalized:**
+
 1. **Commission Model:** Net sales + tiered rates (5%, 7%, 10%) - configurable
 2. **Stock Reservations:** Variable expiry by transaction type - configurable
 3. **Invoice Workflow:** Hybrid (auto for POS/sales, manual for service/rental)
 
 **GitHub Issues Created:**
+
 - Issue #13: [P0] Fix Critical Typos
 - Issue #14: [P0] Deploy Base Schema to Staging
 - Issue #15: [P1] Phase 1A - Schema Adjustments
@@ -218,6 +239,7 @@ Complete comprehensive planning for ERP database implementation to support coffe
 
 **User Critical Requirement Addressed:**
 BP commission must work for ALL transaction types:
+
 - ✅ sales_order (already implemented)
 - ✅ pos_transaction (already implemented)
 - ❌ service_order (planned in Issue #18)
@@ -226,6 +248,7 @@ BP commission must work for ALL transaction types:
 **Location:** `docs/database-design/`
 
 **Next Steps:**
+
 1. Fix 2 critical typos in SQL files (Issue #13)
 2. Deploy base schema to staging (Issue #14)
 3. Begin Phase 1 implementation
@@ -234,7 +257,7 @@ BP commission must work for ALL transaction types:
 
 ## Pending Tasks
 
-*No pending tasks at this time.*
+_No pending tasks at this time._
 
 ---
 
@@ -332,6 +355,7 @@ npx prisma studio
 **Last Updated:** 2025-11-22
 
 ### Completed Features ✅
+
 1. GitHub Repository Setup
 2. Password Hashing
 3. GitHub Projects Integration
@@ -347,15 +371,18 @@ npx prisma studio
 13. **ERP Database Implementation Planning** (Complete documentation suite)
 
 ### In Progress 🚧
+
 - None
 
 ### Upcoming 🔜
+
 - Database Schema Deployment (Phase 0, P0)
 - Database Core Features Implementation (Phase 1, P1)
 - Database Enhancements (Phase 2, P2)
 - Production Order Management (Phase 3, P3)
 
 ### Backlog 📋
+
 - User notifications system
 - Advanced reporting features
 - Mobile app development

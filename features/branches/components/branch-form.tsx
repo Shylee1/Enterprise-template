@@ -1,38 +1,36 @@
-'use client';
+'use client'
 
-import { useState, useEffect, useTransition, useMemo } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'next/navigation';
-import { createBranchSchema, updateBranchSchema } from '@/lib/validation/branch.schema';
-import { createBranchAction, updateBranchAction } from '../actions';
-import { getBranchesAction } from '../actions';
-import { BranchType } from '@/lib/generated/prisma';
-import type { BranchDetail, BranchListItem } from '../types';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Alert } from '@/components/ui/alert';
-import { Checkbox } from '@/components/ui/checkbox';
+import { useState, useEffect, useTransition, useMemo } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useRouter } from 'next/navigation'
+import { createBranchSchema, updateBranchSchema } from '@/lib/validation/branch.schema'
+import { createBranchAction, updateBranchAction } from '../actions'
+import { getBranchesAction } from '../actions'
+import { BranchType } from '@/lib/generated/prisma'
+import type { BranchDetail, BranchListItem } from '../types'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Alert } from '@/components/ui/alert'
+import { Checkbox } from '@/components/ui/checkbox'
 
 type BranchFormProps = {
-  branch?: BranchDetail;
-};
+  branch?: BranchDetail
+}
 
 export function BranchForm({ branch }: BranchFormProps) {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string>('');
-  const [success, setSuccess] = useState<string>('');
-  const [availableBranches, setAvailableBranches] = useState<BranchListItem[]>([]);
-  const [selectedType, setSelectedType] = useState<BranchType>(
-    branch?.type || BranchType.BRANCH
-  );
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
+  const [error, setError] = useState<string>('')
+  const [success, setSuccess] = useState<string>('')
+  const [availableBranches, setAvailableBranches] = useState<BranchListItem[]>([])
+  const [selectedType, setSelectedType] = useState<BranchType>(branch?.type || BranchType.BRANCH)
 
-  const isEditMode = !!branch;
+  const isEditMode = !!branch
 
-  const schema = isEditMode ? updateBranchSchema : createBranchSchema;
+  const schema = isEditMode ? updateBranchSchema : createBranchSchema
 
   const defaultValues = isEditMode
     ? {
@@ -54,7 +52,7 @@ export function BranchForm({ branch }: BranchFormProps) {
         phone: '',
         email: '',
         isActive: true,
-      };
+      }
 
   const {
     register,
@@ -65,21 +63,21 @@ export function BranchForm({ branch }: BranchFormProps) {
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues,
-  });
+  })
 
   // Watch form changes
-  const watchedValues = watch();
-  const watchedType = watchedValues.type;
+  const watchedValues = watch()
+  const watchedType = watchedValues.type
 
   useEffect(() => {
     if (watchedType) {
-      setSelectedType(watchedType as BranchType);
+      setSelectedType(watchedType as BranchType)
     }
-  }, [watchedType]);
+  }, [watchedType])
 
   // Track if form has changed in edit mode
   const hasFormChanged = useMemo(() => {
-    if (!isEditMode) return true; // Always allow create
+    if (!isEditMode) return true // Always allow create
 
     const current = {
       name: watchedValues.name,
@@ -90,7 +88,7 @@ export function BranchForm({ branch }: BranchFormProps) {
       phone: watchedValues.phone || '',
       email: watchedValues.email || '',
       isActive: watchedValues.isActive,
-    };
+    }
 
     const initial = {
       name: defaultValues.name,
@@ -101,82 +99,82 @@ export function BranchForm({ branch }: BranchFormProps) {
       phone: defaultValues.phone || '',
       email: defaultValues.email || '',
       isActive: defaultValues.isActive,
-    };
+    }
 
-    return JSON.stringify(current) !== JSON.stringify(initial);
-  }, [watchedValues, isEditMode, defaultValues]);
+    return JSON.stringify(current) !== JSON.stringify(initial)
+  }, [watchedValues, isEditMode, defaultValues])
 
   // Fetch available branches for parent selection
   useEffect(() => {
     const fetchBranches = async () => {
-      const branches = await getBranchesAction({ isActive: true });
+      const branches = await getBranchesAction({ isActive: true })
       // Filter based on type hierarchy rules
-      let filtered = branches;
+      let filtered = branches
       if (selectedType === BranchType.BRANCH) {
         // Branch must have HQ parent
-        filtered = branches.filter((b) => b.type === BranchType.HEADQUARTERS);
+        filtered = branches.filter(b => b.type === BranchType.HEADQUARTERS)
       } else if (selectedType === BranchType.SUB_BRANCH) {
         // Sub-branch must have Branch parent
-        filtered = branches.filter((b) => b.type === BranchType.BRANCH);
+        filtered = branches.filter(b => b.type === BranchType.BRANCH)
       }
       // Exclude self in edit mode
       if (isEditMode) {
-        filtered = filtered.filter((b) => b.id !== branch.id);
+        filtered = filtered.filter(b => b.id !== branch.id)
       }
-      setAvailableBranches(filtered);
+      setAvailableBranches(filtered)
 
       // In edit mode, ensure parentId is set after branches are loaded
       if (isEditMode && branch.parentId) {
-        setValue('parentId', branch.parentId);
+        setValue('parentId', branch.parentId)
       }
-    };
+    }
 
     if (selectedType !== BranchType.HEADQUARTERS) {
-      fetchBranches();
+      fetchBranches()
     } else {
-      setAvailableBranches([]);
-      setValue('parentId', '');
+      setAvailableBranches([])
+      setValue('parentId', '')
     }
-  }, [selectedType, isEditMode, branch, setValue]);
+  }, [selectedType, isEditMode, branch, setValue])
 
   const onSubmit = (data: any) => {
-    setError('');
-    setSuccess('');
+    setError('')
+    setSuccess('')
 
     startTransition(async () => {
       const result = isEditMode
         ? await updateBranchAction(branch.id, data)
-        : await createBranchAction(data);
+        : await createBranchAction(data)
 
       if (!result.success) {
-        setError(result.error || 'Operation failed');
+        setError(result.error || 'Operation failed')
       } else {
-        setSuccess(result.message || 'Branch saved successfully');
+        setSuccess(result.message || 'Branch saved successfully')
         if (!isEditMode) {
           setTimeout(() => {
-            router.push('/branches');
-          }, 1500);
+            router.push('/branches')
+          }, 1500)
         }
       }
-    });
-  };
+    })
+  }
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>{isEditMode ? 'Edit Branch' : 'Create New Branch'}</CardTitle>
         <CardDescription>
-          {isEditMode
-            ? 'Update branch information'
-            : 'Add a new branch to the organization'}
+          {isEditMode ? 'Update branch information' : 'Add a new branch to the organization'}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {error && <Alert variant="destructive">{error}</Alert>}
-          {success && <Alert className="bg-green-50 text-green-900 border-green-200">{success}</Alert>}
+          {success && (
+            <Alert className="border-green-200 bg-green-50 text-green-900">{success}</Alert>
+          )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* Branch Code */}
             <div className="space-y-2">
               <Label htmlFor="code">Branch Code</Label>
@@ -187,7 +185,7 @@ export function BranchForm({ branch }: BranchFormProps) {
                 disabled={isPending}
                 {...register('code')}
               />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-muted-foreground text-xs">
                 Uppercase letters, numbers, hyphens, and underscores only
               </p>
               {errors.code && (
@@ -215,7 +213,7 @@ export function BranchForm({ branch }: BranchFormProps) {
               <Label htmlFor="type">Branch Type</Label>
               <select
                 id="type"
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
+                className="border-input bg-background ring-offset-background flex h-10 w-full rounded-md border px-3 py-2 text-sm"
                 disabled={isPending}
                 {...register('type')}
               >
@@ -234,18 +232,18 @@ export function BranchForm({ branch }: BranchFormProps) {
                 <Label htmlFor="parentId">Parent Branch</Label>
                 <select
                   id="parentId"
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
+                  className="border-input bg-background ring-offset-background flex h-10 w-full rounded-md border px-3 py-2 text-sm"
                   disabled={isPending || availableBranches.length === 0}
                   {...register('parentId')}
                 >
                   <option value="">Select parent branch</option>
-                  {availableBranches.map((b) => (
+                  {availableBranches.map(b => (
                     <option key={b.id} value={b.id}>
                       {b.name} ({b.code})
                     </option>
                   ))}
                 </select>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-muted-foreground text-xs">
                   {selectedType === BranchType.BRANCH && 'Must select a Headquarters'}
                   {selectedType === BranchType.SUB_BRANCH && 'Must select a Branch'}
                 </p>
@@ -307,9 +305,9 @@ export function BranchForm({ branch }: BranchFormProps) {
               id="isActive"
               disabled={isPending}
               defaultChecked={isEditMode ? branch.isActive : true}
-              onCheckedChange={(checked) => setValue('isActive', checked as boolean)}
+              onCheckedChange={checked => setValue('isActive', checked as boolean)}
             />
-            <Label htmlFor="isActive" className="text-sm font-normal cursor-pointer">
+            <Label htmlFor="isActive" className="cursor-pointer text-sm font-normal">
               Active branch
             </Label>
           </div>
@@ -331,5 +329,5 @@ export function BranchForm({ branch }: BranchFormProps) {
         </form>
       </CardContent>
     </Card>
-  );
+  )
 }

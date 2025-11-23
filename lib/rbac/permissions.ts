@@ -1,4 +1,4 @@
-import { PermissionScope } from '@/lib/generated/prisma';
+import { PermissionScope } from '@/lib/generated/prisma'
 
 /**
  * Permission format: {resource}:{action}:{scope}
@@ -10,10 +10,10 @@ import { PermissionScope } from '@/lib/generated/prisma';
 
 // Permission type
 export type Permission = {
-  resource: string;
-  action: string;
-  scope: PermissionScope;
-};
+  resource: string
+  action: string
+  scope: PermissionScope
+}
 
 // Helper function to create permission string
 export const createPermission = (
@@ -21,25 +21,25 @@ export const createPermission = (
   action: string,
   scope: PermissionScope
 ): string => {
-  return `${resource}:${action}:${scope}`;
-};
+  return `${resource}:${action}:${scope}`
+}
 
 // Helper function to parse permission string
 export const parsePermission = (permission: string): Permission | null => {
-  const parts = permission.split(':');
-  if (parts.length !== 3) return null;
+  const parts = permission.split(':')
+  if (parts.length !== 3) return null
 
-  const [resource, action, scope] = parts;
+  const [resource, action, scope] = parts
   if (!Object.values(PermissionScope).includes(scope as PermissionScope)) {
-    return null;
+    return null
   }
 
   return {
     resource,
     action,
     scope: scope as PermissionScope,
-  };
-};
+  }
+}
 
 // ============================================
 // USER PERMISSIONS
@@ -65,7 +65,7 @@ export const USER_PERMISSIONS = {
   DELETE_BRANCH: createPermission('users', 'delete', PermissionScope.BRANCH),
   DELETE_REGION: createPermission('users', 'delete', PermissionScope.REGION),
   DELETE_ALL: createPermission('users', 'delete', PermissionScope.ALL),
-} as const;
+} as const
 
 // ============================================
 // BRANCH PERMISSIONS
@@ -91,7 +91,7 @@ export const BRANCH_PERMISSIONS = {
   DELETE_BRANCH: createPermission('branches', 'delete', PermissionScope.BRANCH),
   DELETE_REGION: createPermission('branches', 'delete', PermissionScope.REGION),
   DELETE_ALL: createPermission('branches', 'delete', PermissionScope.ALL),
-} as const;
+} as const
 
 // ============================================
 // ROLE PERMISSIONS
@@ -117,7 +117,7 @@ export const ROLE_PERMISSIONS = {
   DELETE_BRANCH: createPermission('roles', 'delete', PermissionScope.BRANCH),
   DELETE_REGION: createPermission('roles', 'delete', PermissionScope.REGION),
   DELETE_ALL: createPermission('roles', 'delete', PermissionScope.ALL),
-} as const;
+} as const
 
 // ============================================
 // PERMISSION PERMISSIONS
@@ -143,59 +143,7 @@ export const PERMISSION_PERMISSIONS = {
   DELETE_BRANCH: createPermission('permissions', 'delete', PermissionScope.BRANCH),
   DELETE_REGION: createPermission('permissions', 'delete', PermissionScope.REGION),
   DELETE_ALL: createPermission('permissions', 'delete', PermissionScope.ALL),
-} as const;
-
-// ============================================
-// TICKET PERMISSIONS
-// ============================================
-
-export const TICKET_PERMISSIONS = {
-  CREATE_OWN: createPermission('tickets', 'create', PermissionScope.OWN),
-  CREATE_BRANCH: createPermission('tickets', 'create', PermissionScope.BRANCH),
-  CREATE_REGION: createPermission('tickets', 'create', PermissionScope.REGION),
-  CREATE_ALL: createPermission('tickets', 'create', PermissionScope.ALL),
-
-  READ_OWN: createPermission('tickets', 'read', PermissionScope.OWN),
-  READ_BRANCH: createPermission('tickets', 'read', PermissionScope.BRANCH),
-  READ_REGION: createPermission('tickets', 'read', PermissionScope.REGION),
-  READ_ALL: createPermission('tickets', 'read', PermissionScope.ALL),
-
-  UPDATE_OWN: createPermission('tickets', 'update', PermissionScope.OWN),
-  UPDATE_BRANCH: createPermission('tickets', 'update', PermissionScope.BRANCH),
-  UPDATE_REGION: createPermission('tickets', 'update', PermissionScope.REGION),
-  UPDATE_ALL: createPermission('tickets', 'update', PermissionScope.ALL),
-
-  DELETE_OWN: createPermission('tickets', 'delete', PermissionScope.OWN),
-  DELETE_BRANCH: createPermission('tickets', 'delete', PermissionScope.BRANCH),
-  DELETE_REGION: createPermission('tickets', 'delete', PermissionScope.REGION),
-  DELETE_ALL: createPermission('tickets', 'delete', PermissionScope.ALL),
-} as const;
-
-// ============================================
-// REPORT PERMISSIONS
-// ============================================
-
-export const REPORT_PERMISSIONS = {
-  CREATE_OWN: createPermission('reports', 'create', PermissionScope.OWN),
-  CREATE_BRANCH: createPermission('reports', 'create', PermissionScope.BRANCH),
-  CREATE_REGION: createPermission('reports', 'create', PermissionScope.REGION),
-  CREATE_ALL: createPermission('reports', 'create', PermissionScope.ALL),
-
-  READ_OWN: createPermission('reports', 'read', PermissionScope.OWN),
-  READ_BRANCH: createPermission('reports', 'read', PermissionScope.BRANCH),
-  READ_REGION: createPermission('reports', 'read', PermissionScope.REGION),
-  READ_ALL: createPermission('reports', 'read', PermissionScope.ALL),
-
-  UPDATE_OWN: createPermission('reports', 'update', PermissionScope.OWN),
-  UPDATE_BRANCH: createPermission('reports', 'update', PermissionScope.BRANCH),
-  UPDATE_REGION: createPermission('reports', 'update', PermissionScope.REGION),
-  UPDATE_ALL: createPermission('reports', 'update', PermissionScope.ALL),
-
-  DELETE_OWN: createPermission('reports', 'delete', PermissionScope.OWN),
-  DELETE_BRANCH: createPermission('reports', 'delete', PermissionScope.BRANCH),
-  DELETE_REGION: createPermission('reports', 'delete', PermissionScope.REGION),
-  DELETE_ALL: createPermission('reports', 'delete', PermissionScope.ALL),
-} as const;
+} as const
 
 // ============================================
 // ALL PERMISSIONS
@@ -206,6 +154,4 @@ export const PERMISSIONS = {
   BRANCHES: BRANCH_PERMISSIONS,
   ROLES: ROLE_PERMISSIONS,
   PERMISSIONS: PERMISSION_PERMISSIONS,
-  TICKETS: TICKET_PERMISSIONS,
-  REPORTS: REPORT_PERMISSIONS,
-} as const;
+} as const

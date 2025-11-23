@@ -1,11 +1,11 @@
-import Link from 'next/link';
-import { BranchForm } from '@/features/branches/components/branch-form';
-import { Button } from '@/components/ui/button';
+import Link from 'next/link'
+import { BranchForm } from '@/features/branches/components/branch-form'
+import { Button } from '@/components/ui/button'
 
 export const metadata = {
   title: 'New Branch',
   description: 'Create a new branch',
-};
+}
 
 export default function NewBranchPage() {
   return (
@@ -24,5 +24,5 @@ export default function NewBranchPage() {
       {/* Form */}
       <BranchForm />
     </div>
-  );
+  )
 }

@@ -4,4 +4,4 @@ export {
   hasRole,
   hasRoleLevel,
   type CurrentUser,
-} from './get-current-user';
+} from './get-current-user'

@@ -6,4 +6,4 @@ export {
   deleteUser,
   getUsersCountByBranch,
   getUsersByRole,
-} from './user.service';
+} from './user.service'

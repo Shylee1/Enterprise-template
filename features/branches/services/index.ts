@@ -7,4 +7,4 @@ export {
   deleteBranch,
   getBranchCountByType,
   getChildBranches,
-} from './branch.service';
+} from './branch.service'

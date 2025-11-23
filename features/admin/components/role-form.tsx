@@ -1,53 +1,53 @@
-'use client';
+'use client'
 
-import { useState, useTransition } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { RoleType } from '@/lib/generated/prisma';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Label } from '@/components/ui/label';
-import { toast } from 'sonner';
-import { createRoleAction, updateRoleAction } from '../actions/role.actions';
+import { useState, useTransition } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { RoleType } from '@/lib/generated/prisma'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
+import { createRoleAction, updateRoleAction } from '../actions/role.actions'
 
 const createRoleSchema = z.object({
   name: z.string().min(1, 'Name is required').max(50, 'Name too long'),
   type: z.nativeEnum(RoleType, { message: 'Invalid role type' }),
   level: z.number().int().min(2, 'Level must be >= 2').max(6, 'Level must be <= 6'),
   description: z.string().max(200, 'Description too long').optional(),
-});
+})
 
 const updateRoleSchema = z.object({
   id: z.string(),
   name: z.string().min(1, 'Name is required').max(50, 'Name too long'),
   description: z.string().max(200, 'Description too long').optional(),
-});
+})
 
-type CreateRoleFormData = z.infer<typeof createRoleSchema>;
-type UpdateRoleFormData = z.infer<typeof updateRoleSchema>;
+type CreateRoleFormData = z.infer<typeof createRoleSchema>
+type UpdateRoleFormData = z.infer<typeof updateRoleSchema>
 
 type RoleFormProps = {
   role?: {
-    id: string;
-    name: string;
-    type: string;
-    level: number;
-    description: string | null;
-  };
-  onSuccess?: () => void;
-  onCancel?: () => void;
-};
+    id: string
+    name: string
+    type: string
+    level: number
+    description: string | null
+  }
+  onSuccess?: () => void
+  onCancel?: () => void
+}
 
 export function RoleForm({ role, onSuccess, onCancel }: RoleFormProps) {
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string>('');
+  const [isPending, startTransition] = useTransition()
+  const [error, setError] = useState<string>('')
 
-  const isEditMode = !!role;
-  const schema = isEditMode ? updateRoleSchema : createRoleSchema;
+  const isEditMode = !!role
+  const schema = isEditMode ? updateRoleSchema : createRoleSchema
 
   const {
     register,
@@ -69,34 +69,34 @@ export function RoleForm({ role, onSuccess, onCancel }: RoleFormProps) {
           level: 2,
           description: '',
         },
-  });
+  })
 
-  const selectedType = watch('type');
-  const selectedLevel = watch('level');
+  const selectedType = watch('type')
+  const selectedLevel = watch('level')
 
   const onSubmit = async (data: any) => {
-    setError('');
+    setError('')
 
     startTransition(async () => {
       try {
         const result = isEditMode
           ? await updateRoleAction(data as UpdateRoleFormData)
-          : await createRoleAction(data as CreateRoleFormData);
+          : await createRoleAction(data as CreateRoleFormData)
 
         if (result.success) {
-          toast.success(result.message || 'Role saved successfully');
-          onSuccess?.();
+          toast.success(result.message || 'Role saved successfully')
+          onSuccess?.()
         } else {
-          setError(result.error || 'Failed to save role');
-          toast.error(result.error || 'Failed to save role');
+          setError(result.error || 'Failed to save role')
+          toast.error(result.error || 'Failed to save role')
         }
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'An error occurred';
-        setError(message);
-        toast.error(message);
+        const message = err instanceof Error ? err.message : 'An error occurred'
+        setError(message)
+        toast.error(message)
       }
-    });
-  };
+    })
+  }
 
   // Available role types (excluding SUPER_ADMIN)
   const availableTypes = [
@@ -105,7 +105,7 @@ export function RoleForm({ role, onSuccess, onCancel }: RoleFormProps) {
     { value: RoleType.ADMIN_STAFF, label: 'Admin Staff', level: 4 },
     { value: RoleType.TECHNICIAN, label: 'Technician', level: 5 },
     { value: RoleType.USER, label: 'User', level: 6 },
-  ];
+  ]
 
   return (
     <Card>
@@ -130,9 +130,7 @@ export function RoleForm({ role, onSuccess, onCancel }: RoleFormProps) {
               placeholder="Enter role name"
               disabled={isPending}
             />
-            {errors.name && (
-              <p className="text-sm text-red-500">{errors.name.message as string}</p>
-            )}
+            {errors.name && <p className="text-sm text-red-500">{errors.name.message as string}</p>}
           </div>
 
           {/* Type (only for create) */}
@@ -143,21 +141,22 @@ export function RoleForm({ role, onSuccess, onCancel }: RoleFormProps) {
               </label>
               <RadioGroup
                 value={selectedType}
-                onValueChange={(value) => {
-                  setValue('type', value as RoleType);
+                onValueChange={value => {
+                  setValue('type', value as RoleType)
                   // Auto-set level based on type
-                  const roleType = availableTypes.find(t => t.value === value);
+                  const roleType = availableTypes.find(t => t.value === value)
                   if (roleType) {
-                    setValue('level', roleType.level);
+                    setValue('level', roleType.level)
                   }
                 }}
                 disabled={isPending}
               >
-                {availableTypes.map((type) => (
+                {availableTypes.map(type => (
                   <div key={type.value} className="flex items-center space-x-2">
                     <RadioGroupItem value={type.value} id={type.value} />
                     <Label htmlFor={type.value} className="cursor-pointer">
-                      {type.label} <span className="text-muted-foreground">(Level {type.level})</span>
+                      {type.label}{' '}
+                      <span className="text-muted-foreground">(Level {type.level})</span>
                     </Label>
                   </div>
                 ))}
@@ -183,7 +182,7 @@ export function RoleForm({ role, onSuccess, onCancel }: RoleFormProps) {
                 disabled={isPending}
                 readOnly
               />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-muted-foreground text-xs">
                 Level is auto-set based on role type (2-6, lower = higher authority)
               </p>
               {errors.level && (
@@ -197,9 +196,7 @@ export function RoleForm({ role, onSuccess, onCancel }: RoleFormProps) {
             <div className="space-y-2">
               <label className="text-sm font-medium">Role Type</label>
               <Input value={role.type} disabled />
-              <p className="text-xs text-muted-foreground">
-                Type cannot be changed after creation
-              </p>
+              <p className="text-muted-foreground text-xs">Type cannot be changed after creation</p>
             </div>
           )}
 
@@ -208,7 +205,7 @@ export function RoleForm({ role, onSuccess, onCancel }: RoleFormProps) {
             <div className="space-y-2">
               <label className="text-sm font-medium">Role Level</label>
               <Input value={role.level} disabled />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-muted-foreground text-xs">
                 Level cannot be changed after creation
               </p>
             </div>
@@ -233,13 +230,13 @@ export function RoleForm({ role, onSuccess, onCancel }: RoleFormProps) {
 
           {/* Error message */}
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+            <div className="rounded border border-red-200 bg-red-50 px-4 py-3 text-red-700">
               {error}
             </div>
           )}
 
           {/* Actions */}
-          <div className="flex gap-3 justify-end">
+          <div className="flex justify-end gap-3">
             {onCancel && (
               <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>
                 Cancel
@@ -252,5 +249,5 @@ export function RoleForm({ role, onSuccess, onCancel }: RoleFormProps) {
         </form>
       </CardContent>
     </Card>
-  );
+  )
 }

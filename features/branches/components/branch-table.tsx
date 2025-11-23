@@ -1,13 +1,13 @@
-'use client';
+'use client'
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { getBranchesAction } from '../actions';
-import { BranchType } from '@/lib/generated/prisma';
-import type { BranchListItem } from '../types';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
+import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { getBranchesAction } from '../actions'
+import { BranchType } from '@/lib/generated/prisma'
+import type { BranchListItem } from '../types'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
 import {
   Table,
   TableBody,
@@ -15,65 +15,66 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from '@/components/ui/table'
 
 type BranchTableProps = {
-  initialData?: BranchListItem[];
-  canCreate?: boolean;
-};
+  initialData?: BranchListItem[]
+  canCreate?: boolean
+}
 
 export function BranchTable({ initialData, canCreate = false }: BranchTableProps) {
-  const [data, setData] = useState<BranchListItem[]>(initialData || []);
-  const [loading, setLoading] = useState(false);
-  const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState<BranchType | ''>('');
-  const [activeFilter, setActiveFilter] = useState<string>('');
+  const [data, setData] = useState<BranchListItem[]>(initialData || [])
+  const [loading, setLoading] = useState(false)
+  const [search, setSearch] = useState('')
+  const [typeFilter, setTypeFilter] = useState<BranchType | ''>('')
+  const [activeFilter, setActiveFilter] = useState<string>('')
 
   useEffect(() => {
     const fetchBranches = async () => {
-      setLoading(true);
+      setLoading(true)
       try {
         const result = await getBranchesAction({
           search: search || undefined,
           type: typeFilter || undefined,
-          isActive: activeFilter === 'active' ? true : activeFilter === 'inactive' ? false : undefined,
-        });
-        setData(result);
+          isActive:
+            activeFilter === 'active' ? true : activeFilter === 'inactive' ? false : undefined,
+        })
+        setData(result)
       } catch (error) {
-        console.error('Error fetching branches:', error);
+        console.error('Error fetching branches:', error)
       } finally {
-        setLoading(false);
+        setLoading(false)
       }
-    };
+    }
 
-    fetchBranches();
-  }, [search, typeFilter, activeFilter]);
+    fetchBranches()
+  }, [search, typeFilter, activeFilter])
 
   const getBranchTypeColor = (type: BranchType) => {
     switch (type) {
       case BranchType.HEADQUARTERS:
-        return 'bg-purple-100 text-purple-800';
+        return 'bg-purple-100 text-purple-800'
       case BranchType.BRANCH:
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-blue-100 text-blue-800'
       case BranchType.SUB_BRANCH:
-        return 'bg-cyan-100 text-cyan-800';
+        return 'bg-cyan-100 text-cyan-800'
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-gray-100 text-gray-800'
     }
-  };
+  }
 
   const getBranchTypeName = (type: BranchType) => {
     switch (type) {
       case BranchType.HEADQUARTERS:
-        return 'HQ';
+        return 'HQ'
       case BranchType.BRANCH:
-        return 'Branch';
+        return 'Branch'
       case BranchType.SUB_BRANCH:
-        return 'Sub-Branch';
+        return 'Sub-Branch'
       default:
-        return type;
+        return type
     }
-  };
+  }
 
   return (
     <div className="space-y-4">
@@ -83,13 +84,13 @@ export function BranchTable({ initialData, canCreate = false }: BranchTableProps
           <Input
             placeholder="Search by name or code..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={e => setSearch(e.target.value)}
           />
         </div>
         <select
-          className="flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
+          className="border-input bg-background ring-offset-background flex h-10 rounded-md border px-3 py-2 text-sm"
           value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value as BranchType | '')}
+          onChange={e => setTypeFilter(e.target.value as BranchType | '')}
         >
           <option value="">All Types</option>
           <option value={BranchType.HEADQUARTERS}>Headquarters</option>
@@ -97,9 +98,9 @@ export function BranchTable({ initialData, canCreate = false }: BranchTableProps
           <option value={BranchType.SUB_BRANCH}>Sub-Branch</option>
         </select>
         <select
-          className="flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
+          className="border-input bg-background ring-offset-background flex h-10 rounded-md border px-3 py-2 text-sm"
           value={activeFilter}
-          onChange={(e) => setActiveFilter(e.target.value)}
+          onChange={e => setActiveFilter(e.target.value)}
         >
           <option value="">All Status</option>
           <option value="active">Active</option>
@@ -113,7 +114,7 @@ export function BranchTable({ initialData, canCreate = false }: BranchTableProps
       </div>
 
       {/* Table */}
-      <div className="border rounded-lg">
+      <div className="rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow>
@@ -141,7 +142,7 @@ export function BranchTable({ initialData, canCreate = false }: BranchTableProps
                 </TableCell>
               </TableRow>
             ) : (
-              data.map((branch) => (
+              data.map(branch => (
                 <TableRow key={branch.id}>
                   <TableCell className="font-medium">{branch.code}</TableCell>
                   <TableCell>{branch.name}</TableCell>
@@ -150,18 +151,12 @@ export function BranchTable({ initialData, canCreate = false }: BranchTableProps
                       {getBranchTypeName(branch.type)}
                     </Badge>
                   </TableCell>
-                  <TableCell className="max-w-xs truncate">
-                    {branch.address || '-'}
+                  <TableCell className="max-w-xs truncate">{branch.address || '-'}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline">{branch._count?.profiles || 0}</Badge>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline">
-                      {branch._count?.profiles || 0}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline">
-                      {branch._count?.children || 0}
-                    </Badge>
+                    <Badge variant="outline">{branch._count?.children || 0}</Badge>
                   </TableCell>
                   <TableCell>
                     {branch.isActive ? (
@@ -182,5 +177,5 @@ export function BranchTable({ initialData, canCreate = false }: BranchTableProps
         </Table>
       </div>
     </div>
-  );
+  )
 }

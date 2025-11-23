@@ -1,19 +1,19 @@
-'use client';
+'use client'
 
-import { useState, useRef, ChangeEvent } from 'react';
-import { Button } from '@/components/ui/button';
-import { Upload, X, Image as ImageIcon } from 'lucide-react';
-import Image from 'next/image';
+import { useState, useRef, ChangeEvent } from 'react'
+import { Button } from '@/components/ui/button'
+import { Upload, X, Image as ImageIcon } from 'lucide-react'
+import Image from 'next/image'
 
 export type FileUploadProps = {
-  value?: string;
-  onChange: (file: File | null) => void;
-  accept?: string;
-  maxSize?: number; // in bytes
-  label?: string;
-  disabled?: boolean;
-  preview?: boolean;
-};
+  value?: string
+  onChange: (file: File | null) => void
+  accept?: string
+  maxSize?: number // in bytes
+  label?: string
+  disabled?: boolean
+  preview?: boolean
+}
 
 export function FileUpload({
   value,
@@ -24,46 +24,46 @@ export function FileUpload({
   disabled = false,
   preview = true,
 }: FileUploadProps) {
-  const [previewUrl, setPreviewUrl] = useState<string | null>(value || null);
-  const [error, setError] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(value || null)
+  const [error, setError] = useState<string | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const file = e.target.files?.[0]
 
     if (!file) {
-      return;
+      return
     }
 
     // Validate file size
     if (file.size > maxSize) {
-      setError(`File size must be less than ${maxSize / (1024 * 1024)}MB`);
-      return;
+      setError(`File size must be less than ${maxSize / (1024 * 1024)}MB`)
+      return
     }
 
     // Create preview URL
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    setError(null);
+    const url = URL.createObjectURL(file)
+    setPreviewUrl(url)
+    setError(null)
 
     // Call onChange with the file
-    onChange(file);
-  };
+    onChange(file)
+  }
 
   const handleRemove = () => {
-    setPreviewUrl(null);
-    setError(null);
-    onChange(null);
+    setPreviewUrl(null)
+    setError(null)
+    onChange(null)
 
     // Reset input
     if (inputRef.current) {
-      inputRef.current.value = '';
+      inputRef.current.value = ''
     }
-  };
+  }
 
   const handleClick = () => {
-    inputRef.current?.click();
-  };
+    inputRef.current?.click()
+  }
 
   return (
     <div className="space-y-2">
@@ -78,13 +78,8 @@ export function FileUpload({
 
       {preview && previewUrl ? (
         <div className="relative inline-block">
-          <div className="relative w-32 h-32 rounded-lg overflow-hidden border-2 border-border">
-            <Image
-              src={previewUrl}
-              alt="Preview"
-              fill
-              className="object-cover"
-            />
+          <div className="border-border relative h-32 w-32 overflow-hidden rounded-lg border-2">
+            <Image src={previewUrl} alt="Preview" fill className="object-cover" />
           </div>
           {!disabled && (
             <Button
@@ -113,9 +108,9 @@ export function FileUpload({
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <p className="text-xs text-muted-foreground">
+      <p className="text-muted-foreground text-xs">
         Max size: {maxSize / (1024 * 1024)}MB. Accepted: {accept}
       </p>
     </div>
-  );
+  )
 }

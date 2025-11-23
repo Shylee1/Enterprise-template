@@ -1,6 +1,6 @@
-import { UserStatus } from '@/lib/generated/prisma';
-import { prisma } from '@/lib/prisma';
-import { getAccessibleBranchIds } from '@/lib/rbac';
+import { UserStatus } from '@/lib/generated/prisma'
+import { prisma } from '@/lib/prisma'
+import { getAccessibleBranchIds } from '@/lib/rbac'
 import type {
   UserListItem,
   UserDetail,
@@ -8,24 +8,17 @@ import type {
   UpdateUserInput,
   UserFilters,
   PaginatedUsers,
-} from '../types';
+} from '../types'
 
 /**
  * Get paginated list of users with filters
  */
 export async function getUsers(filters: UserFilters = {}): Promise<PaginatedUsers> {
   try {
-    const {
-      search,
-      branchId,
-      status,
-      roleType,
-      page = 1,
-      limit = 10,
-    } = filters;
+    const { search, branchId, status, roleType, page = 1, limit = 10 } = filters
 
     // Get accessible branch IDs for current user
-    const accessibleBranchIds = await getAccessibleBranchIds();
+    const accessibleBranchIds = await getAccessibleBranchIds()
 
     // Build where clause
     const where: any = {
@@ -44,7 +37,7 @@ export async function getUsers(filters: UserFilters = {}): Promise<PaginatedUser
           },
         }),
       },
-    };
+    }
 
     // Add search filter
     if (search) {
@@ -63,11 +56,11 @@ export async function getUsers(filters: UserFilters = {}): Promise<PaginatedUser
             },
           },
         },
-      ];
+      ]
     }
 
     // Get total count
-    const total = await prisma.user.count({ where });
+    const total = await prisma.user.count({ where })
 
     // Get paginated data
     const users = await prisma.user.findMany({
@@ -102,7 +95,7 @@ export async function getUsers(filters: UserFilters = {}): Promise<PaginatedUser
       },
       skip: (page - 1) * limit,
       take: limit,
-    });
+    })
 
     return {
       data: users as UserListItem[],
@@ -112,10 +105,10 @@ export async function getUsers(filters: UserFilters = {}): Promise<PaginatedUser
         limit,
         totalPages: Math.ceil(total / limit),
       },
-    };
+    }
   } catch (error) {
-    console.error('Error getting users:', error);
-    throw new Error('Failed to fetch users');
+    console.error('Error getting users:', error)
+    throw new Error('Failed to fetch users')
   }
 }
 
@@ -125,7 +118,7 @@ export async function getUsers(filters: UserFilters = {}): Promise<PaginatedUser
 export async function getUserById(userId: string): Promise<UserDetail | null> {
   try {
     // Get accessible branch IDs for current user
-    const accessibleBranchIds = await getAccessibleBranchIds();
+    const accessibleBranchIds = await getAccessibleBranchIds()
 
     const user = await prisma.user.findFirst({
       where: {
@@ -165,12 +158,12 @@ export async function getUserById(userId: string): Promise<UserDetail | null> {
           },
         },
       },
-    });
+    })
 
-    return user as UserDetail | null;
+    return user as UserDetail | null
   } catch (error) {
-    console.error('Error getting user:', error);
-    throw new Error('Failed to fetch user');
+    console.error('Error getting user:', error)
+    throw new Error('Failed to fetch user')
   }
 }
 
@@ -182,21 +175,21 @@ export async function createUser(
   supabaseUserId?: string
 ): Promise<UserDetail> {
   try {
-    const { email, password, fullName, phone, branchId, roleIds, status } = data;
+    const { email, password, fullName, phone, branchId, roleIds, status } = data
 
     // Check if branch exists and is accessible
-    const accessibleBranchIds = await getAccessibleBranchIds();
+    const accessibleBranchIds = await getAccessibleBranchIds()
     if (!accessibleBranchIds.includes(branchId)) {
-      throw new Error('Branch not accessible');
+      throw new Error('Branch not accessible')
     }
 
     // Check if email already exists
     const existingUser = await prisma.user.findUnique({
       where: { email },
-    });
+    })
 
     if (existingUser) {
-      throw new Error('Email already exists');
+      throw new Error('Email already exists')
     }
 
     // Validate roles exist
@@ -206,10 +199,10 @@ export async function createUser(
           in: roleIds,
         },
       },
-    });
+    })
 
     if (roles.length !== roleIds.length) {
-      throw new Error('Invalid role IDs');
+      throw new Error('Invalid role IDs')
     }
 
     // Create user with profile and roles
@@ -224,7 +217,7 @@ export async function createUser(
             branchId,
             status: status || UserStatus.ACTIVE,
             userRoles: {
-              create: roleIds.map((roleId) => ({
+              create: roleIds.map(roleId => ({
                 roleId,
               })),
             },
@@ -260,39 +253,36 @@ export async function createUser(
           },
         },
       },
-    });
+    })
 
-    return user as UserDetail;
+    return user as UserDetail
   } catch (error) {
-    console.error('Error creating user:', error);
+    console.error('Error creating user:', error)
     if (error instanceof Error) {
-      throw error;
+      throw error
     }
-    throw new Error('Failed to create user');
+    throw new Error('Failed to create user')
   }
 }
 
 /**
  * Update user
  */
-export async function updateUser(
-  userId: string,
-  data: UpdateUserInput
-): Promise<UserDetail> {
+export async function updateUser(userId: string, data: UpdateUserInput): Promise<UserDetail> {
   try {
-    const { email, fullName, phone, branchId, roleIds, status, avatar } = data;
+    const { email, fullName, phone, branchId, roleIds, status, avatar } = data
 
     // Check if user exists and is accessible
-    const existingUser = await getUserById(userId);
+    const existingUser = await getUserById(userId)
     if (!existingUser) {
-      throw new Error('User not found');
+      throw new Error('User not found')
     }
 
     // Check if branch is accessible (if being updated)
     if (branchId) {
-      const accessibleBranchIds = await getAccessibleBranchIds();
+      const accessibleBranchIds = await getAccessibleBranchIds()
       if (!accessibleBranchIds.includes(branchId)) {
-        throw new Error('Branch not accessible');
+        throw new Error('Branch not accessible')
       }
     }
 
@@ -300,10 +290,10 @@ export async function updateUser(
     if (email && email !== existingUser.email) {
       const emailExists = await prisma.user.findUnique({
         where: { email },
-      });
+      })
 
       if (emailExists) {
-        throw new Error('Email already exists');
+        throw new Error('Email already exists')
       }
     }
 
@@ -315,10 +305,10 @@ export async function updateUser(
             in: roleIds,
           },
         },
-      });
+      })
 
       if (roles.length !== roleIds.length) {
-        throw new Error('Invalid role IDs');
+        throw new Error('Invalid role IDs')
       }
     }
 
@@ -366,7 +356,7 @@ export async function updateUser(
           },
         },
       },
-    });
+    })
 
     // Update roles if provided
     if (roleIds && existingUser.profile) {
@@ -375,30 +365,30 @@ export async function updateUser(
         where: {
           profileId: existingUser.profile.id,
         },
-      });
+      })
 
       // Create new roles
       await prisma.userRole.createMany({
-        data: roleIds.map((roleId) => ({
+        data: roleIds.map(roleId => ({
           profileId: existingUser.profile!.id,
           roleId,
         })),
-      });
+      })
     }
 
     // Fetch updated user with roles
-    const updatedUser = await getUserById(userId);
+    const updatedUser = await getUserById(userId)
     if (!updatedUser) {
-      throw new Error('Failed to fetch updated user');
+      throw new Error('Failed to fetch updated user')
     }
 
-    return updatedUser;
+    return updatedUser
   } catch (error) {
-    console.error('Error updating user:', error);
+    console.error('Error updating user:', error)
     if (error instanceof Error) {
-      throw error;
+      throw error
     }
-    throw new Error('Failed to update user');
+    throw new Error('Failed to update user')
   }
 }
 
@@ -408,21 +398,21 @@ export async function updateUser(
 export async function deleteUser(userId: string): Promise<void> {
   try {
     // Check if user exists and is accessible
-    const existingUser = await getUserById(userId);
+    const existingUser = await getUserById(userId)
     if (!existingUser) {
-      throw new Error('User not found');
+      throw new Error('User not found')
     }
 
     // Delete user (cascade will handle profile and roles)
     await prisma.user.delete({
       where: { id: userId },
-    });
+    })
   } catch (error) {
-    console.error('Error deleting user:', error);
+    console.error('Error deleting user:', error)
     if (error instanceof Error) {
-      throw error;
+      throw error
     }
-    throw new Error('Failed to delete user');
+    throw new Error('Failed to delete user')
   }
 }
 
@@ -437,12 +427,12 @@ export async function getUsersCountByBranch(branchId: string): Promise<number> {
           branchId,
         },
       },
-    });
+    })
 
-    return count;
+    return count
   } catch (error) {
-    console.error('Error getting users count:', error);
-    return 0;
+    console.error('Error getting users count:', error)
+    return 0
   }
 }
 
@@ -451,7 +441,7 @@ export async function getUsersCountByBranch(branchId: string): Promise<number> {
  */
 export async function getUsersByRole(roleId: string): Promise<UserListItem[]> {
   try {
-    const accessibleBranchIds = await getAccessibleBranchIds();
+    const accessibleBranchIds = await getAccessibleBranchIds()
 
     const users = await prisma.user.findMany({
       where: {
@@ -494,11 +484,11 @@ export async function getUsersByRole(roleId: string): Promise<UserListItem[]> {
       orderBy: {
         createdAt: 'desc',
       },
-    });
+    })
 
-    return users as UserListItem[];
+    return users as UserListItem[]
   } catch (error) {
-    console.error('Error getting users by role:', error);
-    return [];
+    console.error('Error getting users by role:', error)
+    return []
   }
 }

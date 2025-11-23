@@ -1,13 +1,13 @@
-'use client';
+'use client'
 
-import { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
-import { getUsersAction } from '../actions';
-import { UserStatus, RoleType } from '@/lib/generated/prisma';
-import type { PaginatedUsers } from '../types';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
+import { useState, useEffect, useCallback } from 'react'
+import Link from 'next/link'
+import { getUsersAction } from '../actions'
+import { UserStatus, RoleType } from '@/lib/generated/prisma'
+import type { PaginatedUsers } from '../types'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
 import {
   Table,
   TableBody,
@@ -15,57 +15,57 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { useRealtimeUsers } from '@/lib/hooks';
+} from '@/components/ui/table'
+import { useRealtimeUsers } from '@/lib/hooks'
 
 type UserTableProps = {
-  initialData?: PaginatedUsers;
-};
+  initialData?: PaginatedUsers
+}
 
 export function UserTable({ initialData }: UserTableProps) {
-  const [data, setData] = useState<PaginatedUsers | null>(initialData || null);
-  const [loading, setLoading] = useState(false);
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<UserStatus | ''>('');
-  const [page, setPage] = useState(1);
+  const [data, setData] = useState<PaginatedUsers | null>(initialData || null)
+  const [loading, setLoading] = useState(false)
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState<UserStatus | ''>('')
+  const [page, setPage] = useState(1)
 
   // Fetch users function
   const fetchUsers = useCallback(async () => {
-    setLoading(true);
+    setLoading(true)
     try {
       const result = await getUsersAction({
         search: search || undefined,
         status: statusFilter || undefined,
         page,
         limit: 10,
-      });
-      setData(result);
+      })
+      setData(result)
     } catch (error) {
-      console.error('Error fetching users:', error);
+      console.error('Error fetching users:', error)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  }, [search, statusFilter, page]);
+  }, [search, statusFilter, page])
 
   // Setup real-time subscription
-  useRealtimeUsers(fetchUsers);
+  useRealtimeUsers(fetchUsers)
 
   useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+    fetchUsers()
+  }, [fetchUsers])
 
   const getStatusColor = (status: UserStatus) => {
     switch (status) {
       case UserStatus.ACTIVE:
-        return 'bg-green-100 text-green-800';
+        return 'bg-green-100 text-green-800'
       case UserStatus.INACTIVE:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-gray-100 text-gray-800'
       case UserStatus.SUSPENDED:
-        return 'bg-red-100 text-red-800';
+        return 'bg-red-100 text-red-800'
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-gray-100 text-gray-800'
     }
-  };
+  }
 
   return (
     <div className="space-y-4">
@@ -75,13 +75,13 @@ export function UserTable({ initialData }: UserTableProps) {
           <Input
             placeholder="Search by name or email..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={e => setSearch(e.target.value)}
           />
         </div>
         <select
-          className="flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
+          className="border-input bg-background ring-offset-background flex h-10 rounded-md border px-3 py-2 text-sm"
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as UserStatus | '')}
+          onChange={e => setStatusFilter(e.target.value as UserStatus | '')}
         >
           <option value="">All Status</option>
           <option value={UserStatus.ACTIVE}>Active</option>
@@ -94,7 +94,7 @@ export function UserTable({ initialData }: UserTableProps) {
       </div>
 
       {/* Table */}
-      <div className="border rounded-lg">
+      <div className="rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow>
@@ -120,21 +120,19 @@ export function UserTable({ initialData }: UserTableProps) {
                 </TableCell>
               </TableRow>
             ) : (
-              data.data.map((user) => (
+              data.data.map(user => (
                 <TableRow key={user.id}>
-                  <TableCell className="font-medium">
-                    {user.profile?.fullName || '-'}
-                  </TableCell>
+                  <TableCell className="font-medium">{user.profile?.fullName || '-'}</TableCell>
                   <TableCell>{user.email}</TableCell>
                   <TableCell>
                     {user.profile?.branch.name || '-'}
-                    <span className="text-xs text-muted-foreground ml-2">
+                    <span className="text-muted-foreground ml-2 text-xs">
                       ({user.profile?.branch.code})
                     </span>
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
-                      {user.profile?.userRoles.map((ur) => (
+                      {user.profile?.userRoles.map(ur => (
                         <Badge key={ur.role.id} variant="outline">
                           {ur.role.name}
                         </Badge>
@@ -163,8 +161,8 @@ export function UserTable({ initialData }: UserTableProps) {
       {/* Pagination */}
       {data && data.pagination.totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <div className="text-sm text-muted-foreground">
-            Showing {((data.pagination.page - 1) * data.pagination.limit) + 1} to{' '}
+          <div className="text-muted-foreground text-sm">
+            Showing {(data.pagination.page - 1) * data.pagination.limit + 1} to{' '}
             {Math.min(data.pagination.page * data.pagination.limit, data.pagination.total)} of{' '}
             {data.pagination.total} users
           </div>
@@ -189,5 +187,5 @@ export function UserTable({ initialData }: UserTableProps) {
         </div>
       )}
     </div>
-  );
+  )
 }

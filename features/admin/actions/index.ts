@@ -1,1 +1,1 @@
-export * from './dev-tools.actions';
+export * from './dev-tools.actions'

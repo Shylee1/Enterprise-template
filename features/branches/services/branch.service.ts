@@ -1,6 +1,6 @@
-import { BranchType } from '@/lib/generated/prisma';
-import { prisma } from '@/lib/prisma';
-import { getAccessibleBranchIds } from '@/lib/rbac';
+import { BranchType } from '@/lib/generated/prisma'
+import { prisma } from '@/lib/prisma'
+import { getAccessibleBranchIds } from '@/lib/rbac'
 import type {
   BranchListItem,
   BranchDetail,
@@ -8,17 +8,17 @@ import type {
   CreateBranchInput,
   UpdateBranchInput,
   BranchFilters,
-} from '../types';
+} from '../types'
 
 /**
  * Get all branches with filters
  */
 export async function getBranches(filters: BranchFilters = {}): Promise<BranchListItem[]> {
   try {
-    const { search, type, isActive, parentId } = filters;
+    const { search, type, isActive, parentId } = filters
 
     // Get accessible branch IDs for current user
-    const accessibleBranchIds = await getAccessibleBranchIds();
+    const accessibleBranchIds = await getAccessibleBranchIds()
 
     // Build where clause
     const where: any = {
@@ -28,7 +28,7 @@ export async function getBranches(filters: BranchFilters = {}): Promise<BranchLi
       ...(type && { type }),
       ...(isActive !== undefined && { isActive }),
       ...(parentId !== undefined && { parentId }),
-    };
+    }
 
     // Add search filter
     if (search) {
@@ -45,7 +45,7 @@ export async function getBranches(filters: BranchFilters = {}): Promise<BranchLi
             mode: 'insensitive',
           },
         },
-      ];
+      ]
     }
 
     const branches = await prisma.branch.findMany({
@@ -62,12 +62,12 @@ export async function getBranches(filters: BranchFilters = {}): Promise<BranchLi
         { type: 'asc' }, // HQ first, then BRANCH, then SUB_BRANCH
         { name: 'asc' },
       ],
-    });
+    })
 
-    return branches as BranchListItem[];
+    return branches as BranchListItem[]
   } catch (error) {
-    console.error('Error getting branches:', error);
-    throw new Error('Failed to fetch branches');
+    console.error('Error getting branches:', error)
+    throw new Error('Failed to fetch branches')
   }
 }
 
@@ -77,7 +77,7 @@ export async function getBranches(filters: BranchFilters = {}): Promise<BranchLi
 export async function getBranchesHierarchy(): Promise<BranchHierarchyItem[]> {
   try {
     // Get accessible branch IDs for current user
-    const accessibleBranchIds = await getAccessibleBranchIds();
+    const accessibleBranchIds = await getAccessibleBranchIds()
 
     // Get all accessible branches
     const branches = await prisma.branch.findMany({
@@ -96,13 +96,13 @@ export async function getBranchesHierarchy(): Promise<BranchHierarchyItem[]> {
       orderBy: {
         name: 'asc',
       },
-    });
+    })
 
     // Build hierarchy
     const buildHierarchy = (parentId: string | null): BranchHierarchyItem[] => {
       return branches
-        .filter((branch) => branch.parentId === parentId)
-        .map((branch) => ({
+        .filter(branch => branch.parentId === parentId)
+        .map(branch => ({
           id: branch.id,
           name: branch.name,
           code: branch.code,
@@ -111,17 +111,17 @@ export async function getBranchesHierarchy(): Promise<BranchHierarchyItem[]> {
           isActive: branch.isActive,
           _count: branch._count,
           children: buildHierarchy(branch.id),
-        }));
-    };
+        }))
+    }
 
     // Find top-most accessible branches (branches whose parents are not in accessible list)
-    const accessibleBranchIdSet = new Set(accessibleBranchIds);
+    const accessibleBranchIdSet = new Set(accessibleBranchIds)
     const topBranches = branches.filter(
-      (branch) => !branch.parentId || !accessibleBranchIdSet.has(branch.parentId)
-    );
+      branch => !branch.parentId || !accessibleBranchIdSet.has(branch.parentId)
+    )
 
     // Build hierarchy from each top branch
-    return topBranches.map((branch) => ({
+    return topBranches.map(branch => ({
       id: branch.id,
       name: branch.name,
       code: branch.code,
@@ -130,10 +130,10 @@ export async function getBranchesHierarchy(): Promise<BranchHierarchyItem[]> {
       isActive: branch.isActive,
       _count: branch._count,
       children: buildHierarchy(branch.id),
-    }));
+    }))
   } catch (error) {
-    console.error('Error getting branch hierarchy:', error);
-    throw new Error('Failed to fetch branch hierarchy');
+    console.error('Error getting branch hierarchy:', error)
+    throw new Error('Failed to fetch branch hierarchy')
   }
 }
 
@@ -143,10 +143,10 @@ export async function getBranchesHierarchy(): Promise<BranchHierarchyItem[]> {
 export async function getBranchById(branchId: string): Promise<BranchDetail | null> {
   try {
     // Get accessible branch IDs for current user
-    const accessibleBranchIds = await getAccessibleBranchIds();
+    const accessibleBranchIds = await getAccessibleBranchIds()
 
     if (!accessibleBranchIds.includes(branchId)) {
-      throw new Error('Branch not accessible');
+      throw new Error('Branch not accessible')
     }
 
     const branch = await prisma.branch.findUnique({
@@ -183,15 +183,15 @@ export async function getBranchById(branchId: string): Promise<BranchDetail | nu
           },
         },
       },
-    });
+    })
 
-    return branch as BranchDetail | null;
+    return branch as BranchDetail | null
   } catch (error) {
-    console.error('Error getting branch:', error);
+    console.error('Error getting branch:', error)
     if (error instanceof Error) {
-      throw error;
+      throw error
     }
-    throw new Error('Failed to fetch branch');
+    throw new Error('Failed to fetch branch')
   }
 }
 
@@ -200,51 +200,51 @@ export async function getBranchById(branchId: string): Promise<BranchDetail | nu
  */
 export async function createBranch(data: CreateBranchInput): Promise<BranchDetail> {
   try {
-    const { name, code, type, parentId, address, phone, email, isActive } = data;
+    const { name, code, type, parentId, address, phone, email, isActive } = data
 
     // Check if code already exists
     const existingBranch = await prisma.branch.findUnique({
       where: { code },
-    });
+    })
 
     if (existingBranch) {
-      throw new Error('Branch code already exists');
+      throw new Error('Branch code already exists')
     }
 
     // Validate parent branch if provided
     if (parentId) {
-      const accessibleBranchIds = await getAccessibleBranchIds();
+      const accessibleBranchIds = await getAccessibleBranchIds()
       if (!accessibleBranchIds.includes(parentId)) {
-        throw new Error('Parent branch not accessible');
+        throw new Error('Parent branch not accessible')
       }
 
       const parentBranch = await prisma.branch.findUnique({
         where: { id: parentId },
-      });
+      })
 
       if (!parentBranch) {
-        throw new Error('Parent branch not found');
+        throw new Error('Parent branch not found')
       }
 
       // Validate branch type hierarchy
       // HQ cannot have parent
       if (type === BranchType.HEADQUARTERS) {
-        throw new Error('Headquarters cannot have a parent branch');
+        throw new Error('Headquarters cannot have a parent branch')
       }
 
       // BRANCH should have HQ as parent
       if (type === BranchType.BRANCH && parentBranch.type !== BranchType.HEADQUARTERS) {
-        throw new Error('Branch must have Headquarters as parent');
+        throw new Error('Branch must have Headquarters as parent')
       }
 
       // SUB_BRANCH should have BRANCH as parent
       if (type === BranchType.SUB_BRANCH && parentBranch.type !== BranchType.BRANCH) {
-        throw new Error('Sub-branch must have Branch as parent');
+        throw new Error('Sub-branch must have Branch as parent')
       }
     } else {
       // Only HQ can be without parent
       if (type !== BranchType.HEADQUARTERS) {
-        throw new Error('Only Headquarters can be created without a parent');
+        throw new Error('Only Headquarters can be created without a parent')
       }
     }
 
@@ -285,15 +285,15 @@ export async function createBranch(data: CreateBranchInput): Promise<BranchDetai
           },
         },
       },
-    });
+    })
 
-    return branch as BranchDetail;
+    return branch as BranchDetail
   } catch (error) {
-    console.error('Error creating branch:', error);
+    console.error('Error creating branch:', error)
     if (error instanceof Error) {
-      throw error;
+      throw error
     }
-    throw new Error('Failed to create branch');
+    throw new Error('Failed to create branch')
   }
 }
 
@@ -305,74 +305,74 @@ export async function updateBranch(
   data: UpdateBranchInput
 ): Promise<BranchDetail> {
   try {
-    const { name, code, type, parentId, address, phone, email, isActive } = data;
+    const { name, code, type, parentId, address, phone, email, isActive } = data
 
     // Check if branch exists and is accessible
-    const existingBranch = await getBranchById(branchId);
+    const existingBranch = await getBranchById(branchId)
     if (!existingBranch) {
-      throw new Error('Branch not found');
+      throw new Error('Branch not found')
     }
 
     // Check code uniqueness (if being updated)
     if (code && code !== existingBranch.code) {
       const codeExists = await prisma.branch.findUnique({
         where: { code },
-      });
+      })
 
       if (codeExists) {
-        throw new Error('Branch code already exists');
+        throw new Error('Branch code already exists')
       }
     }
 
     // Validate parent change
     if (parentId !== undefined) {
       if (parentId === branchId) {
-        throw new Error('Branch cannot be its own parent');
+        throw new Error('Branch cannot be its own parent')
       }
 
       if (parentId) {
-        const accessibleBranchIds = await getAccessibleBranchIds();
+        const accessibleBranchIds = await getAccessibleBranchIds()
         if (!accessibleBranchIds.includes(parentId)) {
-          throw new Error('Parent branch not accessible');
+          throw new Error('Parent branch not accessible')
         }
 
         const parentBranch = await prisma.branch.findUnique({
           where: { id: parentId },
-        });
+        })
 
         if (!parentBranch) {
-          throw new Error('Parent branch not found');
+          throw new Error('Parent branch not found')
         }
 
         // Check if parentId would create a circular reference
-        let checkParent = parentBranch;
+        let checkParent = parentBranch
         while (checkParent.parentId) {
           if (checkParent.parentId === branchId) {
-            throw new Error('Cannot create circular parent-child relationship');
+            throw new Error('Cannot create circular parent-child relationship')
           }
           const nextParent = await prisma.branch.findUnique({
             where: { id: checkParent.parentId },
-          });
-          if (!nextParent) break;
-          checkParent = nextParent;
+          })
+          if (!nextParent) break
+          checkParent = nextParent
         }
 
         // Validate type hierarchy
-        const branchType = type || existingBranch.type;
+        const branchType = type || existingBranch.type
         if (branchType === BranchType.HEADQUARTERS) {
-          throw new Error('Headquarters cannot have a parent branch');
+          throw new Error('Headquarters cannot have a parent branch')
         }
         if (branchType === BranchType.BRANCH && parentBranch.type !== BranchType.HEADQUARTERS) {
-          throw new Error('Branch must have Headquarters as parent');
+          throw new Error('Branch must have Headquarters as parent')
         }
         if (branchType === BranchType.SUB_BRANCH && parentBranch.type !== BranchType.BRANCH) {
-          throw new Error('Sub-branch must have Branch as parent');
+          throw new Error('Sub-branch must have Branch as parent')
         }
       } else if (parentId === null) {
         // Removing parent
-        const branchType = type || existingBranch.type;
+        const branchType = type || existingBranch.type
         if (branchType !== BranchType.HEADQUARTERS) {
-          throw new Error('Only Headquarters can exist without a parent');
+          throw new Error('Only Headquarters can exist without a parent')
         }
       }
     }
@@ -415,15 +415,15 @@ export async function updateBranch(
           },
         },
       },
-    });
+    })
 
-    return branch as BranchDetail;
+    return branch as BranchDetail
   } catch (error) {
-    console.error('Error updating branch:', error);
+    console.error('Error updating branch:', error)
     if (error instanceof Error) {
-      throw error;
+      throw error
     }
-    throw new Error('Failed to update branch');
+    throw new Error('Failed to update branch')
   }
 }
 
@@ -433,31 +433,33 @@ export async function updateBranch(
 export async function deleteBranch(branchId: string): Promise<void> {
   try {
     // Check if branch exists and is accessible
-    const existingBranch = await getBranchById(branchId);
+    const existingBranch = await getBranchById(branchId)
     if (!existingBranch) {
-      throw new Error('Branch not found');
+      throw new Error('Branch not found')
     }
 
     // Check if branch has children
     if (existingBranch.children.length > 0) {
-      throw new Error('Cannot delete branch with child branches. Delete or reassign children first.');
+      throw new Error(
+        'Cannot delete branch with child branches. Delete or reassign children first.'
+      )
     }
 
     // Check if branch has users
     if (existingBranch.profiles.length > 0) {
-      throw new Error('Cannot delete branch with users. Reassign users first.');
+      throw new Error('Cannot delete branch with users. Reassign users first.')
     }
 
     // Delete branch
     await prisma.branch.delete({
       where: { id: branchId },
-    });
+    })
   } catch (error) {
-    console.error('Error deleting branch:', error);
+    console.error('Error deleting branch:', error)
     if (error instanceof Error) {
-      throw error;
+      throw error
     }
-    throw new Error('Failed to delete branch');
+    throw new Error('Failed to delete branch')
   }
 }
 
@@ -466,7 +468,7 @@ export async function deleteBranch(branchId: string): Promise<void> {
  */
 export async function getBranchCountByType(type: BranchType): Promise<number> {
   try {
-    const accessibleBranchIds = await getAccessibleBranchIds();
+    const accessibleBranchIds = await getAccessibleBranchIds()
 
     const count = await prisma.branch.count({
       where: {
@@ -475,12 +477,12 @@ export async function getBranchCountByType(type: BranchType): Promise<number> {
         },
         type,
       },
-    });
+    })
 
-    return count;
+    return count
   } catch (error) {
-    console.error('Error getting branch count:', error);
-    return 0;
+    console.error('Error getting branch count:', error)
+    return 0
   }
 }
 
@@ -489,7 +491,7 @@ export async function getBranchCountByType(type: BranchType): Promise<number> {
  */
 export async function getChildBranches(parentId: string): Promise<BranchListItem[]> {
   try {
-    const accessibleBranchIds = await getAccessibleBranchIds();
+    const accessibleBranchIds = await getAccessibleBranchIds()
 
     const branches = await prisma.branch.findMany({
       where: {
@@ -509,11 +511,11 @@ export async function getChildBranches(parentId: string): Promise<BranchListItem
       orderBy: {
         name: 'asc',
       },
-    });
+    })
 
-    return branches as BranchListItem[];
+    return branches as BranchListItem[]
   } catch (error) {
-    console.error('Error getting child branches:', error);
-    return [];
+    console.error('Error getting child branches:', error)
+    return []
   }
 }

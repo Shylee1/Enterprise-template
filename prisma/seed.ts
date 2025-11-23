@@ -1,10 +1,16 @@
-import { PrismaClient, RoleType, PermissionScope, BranchType, UserStatus } from '../lib/generated/prisma';
-import { createAdminClient } from '../lib/supabase/admin';
+import {
+  PrismaClient,
+  RoleType,
+  PermissionScope,
+  BranchType,
+  UserStatus,
+} from '../lib/generated/prisma'
+import { createAdminClient } from '../lib/supabase/admin'
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient()
 
 async function seedRoles() {
-  console.log('🔐 Seeding roles...');
+  console.log('🔐 Seeding roles...')
 
   const roles = [
     {
@@ -43,27 +49,32 @@ async function seedRoles() {
       level: 6,
       description: 'Basic user access',
     },
-  ];
+  ]
 
   for (const role of roles) {
     await prisma.role.upsert({
       where: { type: role.type },
       update: {},
       create: role,
-    });
+    })
   }
 
-  console.log('✅ Roles seeded successfully');
+  console.log('✅ Roles seeded successfully')
 }
 
 async function seedPermissions() {
-  console.log('🔑 Seeding permissions...');
+  console.log('🔑 Seeding permissions...')
 
-  const resources = ['users', 'branches', 'roles', 'permissions', 'audit_logs'];
-  const actions = ['create', 'read', 'update', 'delete'];
-  const scopes = [PermissionScope.OWN, PermissionScope.BRANCH, PermissionScope.REGION, PermissionScope.ALL];
+  const resources = ['users', 'branches', 'roles', 'permissions', 'audit_logs']
+  const actions = ['create', 'read', 'update', 'delete']
+  const scopes = [
+    PermissionScope.OWN,
+    PermissionScope.BRANCH,
+    PermissionScope.REGION,
+    PermissionScope.ALL,
+  ]
 
-  const permissions = [];
+  const permissions = []
 
   // Generate all permission combinations
   for (const resource of resources) {
@@ -74,7 +85,7 @@ async function seedPermissions() {
           action,
           scope,
           description: `${action} ${resource} in ${scope.toLowerCase()} scope`,
-        });
+        })
       }
     }
   }
@@ -90,28 +101,30 @@ async function seedPermissions() {
       },
       update: {},
       create: permission,
-    });
+    })
   }
 
-  console.log(`✅ ${permissions.length} permissions seeded successfully`);
+  console.log(`✅ ${permissions.length} permissions seeded successfully`)
 }
 
 async function seedRolePermissions() {
-  console.log('🔗 Assigning permissions to roles...');
+  console.log('🔗 Assigning permissions to roles...')
 
   // Get all roles and permissions
-  const superAdmin = await prisma.role.findUnique({ where: { type: RoleType.SUPER_ADMIN } });
-  const regionalManager = await prisma.role.findUnique({ where: { type: RoleType.REGIONAL_MANAGER } });
-  const branchManager = await prisma.role.findUnique({ where: { type: RoleType.BRANCH_MANAGER } });
-  const adminStaff = await prisma.role.findUnique({ where: { type: RoleType.ADMIN_STAFF } });
-  const technician = await prisma.role.findUnique({ where: { type: RoleType.TECHNICIAN } });
-  const user = await prisma.role.findUnique({ where: { type: RoleType.USER } });
+  const superAdmin = await prisma.role.findUnique({ where: { type: RoleType.SUPER_ADMIN } })
+  const regionalManager = await prisma.role.findUnique({
+    where: { type: RoleType.REGIONAL_MANAGER },
+  })
+  const branchManager = await prisma.role.findUnique({ where: { type: RoleType.BRANCH_MANAGER } })
+  const adminStaff = await prisma.role.findUnique({ where: { type: RoleType.ADMIN_STAFF } })
+  const technician = await prisma.role.findUnique({ where: { type: RoleType.TECHNICIAN } })
+  const user = await prisma.role.findUnique({ where: { type: RoleType.USER } })
 
   // Super Admin - ALL scope for everything
   if (superAdmin) {
     const allPermissions = await prisma.permission.findMany({
       where: { scope: PermissionScope.ALL },
-    });
+    })
 
     for (const permission of allPermissions) {
       await prisma.rolePermission.upsert({
@@ -126,7 +139,7 @@ async function seedRolePermissions() {
           roleId: superAdmin.id,
           permissionId: permission.id,
         },
-      });
+      })
     }
   }
 
@@ -137,7 +150,7 @@ async function seedRolePermissions() {
         scope: { in: [PermissionScope.REGION, PermissionScope.BRANCH, PermissionScope.OWN] },
         resource: { in: ['users', 'branches', 'roles', 'audit_logs'] },
       },
-    });
+    })
 
     for (const permission of regionPermissions) {
       await prisma.rolePermission.upsert({
@@ -152,7 +165,7 @@ async function seedRolePermissions() {
           roleId: regionalManager.id,
           permissionId: permission.id,
         },
-      });
+      })
     }
   }
 
@@ -163,7 +176,7 @@ async function seedRolePermissions() {
         scope: { in: [PermissionScope.BRANCH, PermissionScope.OWN] },
         resource: { in: ['users', 'branches', 'audit_logs'] },
       },
-    });
+    })
 
     for (const permission of branchPermissions) {
       await prisma.rolePermission.upsert({
@@ -178,7 +191,7 @@ async function seedRolePermissions() {
           roleId: branchManager.id,
           permissionId: permission.id,
         },
-      });
+      })
     }
   }
 
@@ -189,7 +202,7 @@ async function seedRolePermissions() {
         scope: { in: [PermissionScope.BRANCH, PermissionScope.OWN] },
         resource: { in: ['users', 'audit_logs'] },
       },
-    });
+    })
 
     for (const permission of adminPermissions) {
       await prisma.rolePermission.upsert({
@@ -204,7 +217,7 @@ async function seedRolePermissions() {
           roleId: adminStaff.id,
           permissionId: permission.id,
         },
-      });
+      })
     }
   }
 
@@ -215,7 +228,7 @@ async function seedRolePermissions() {
         scope: PermissionScope.OWN,
         resource: { in: ['users'] },
       },
-    });
+    })
 
     for (const permission of techPermissions) {
       await prisma.rolePermission.upsert({
@@ -230,7 +243,7 @@ async function seedRolePermissions() {
           roleId: technician.id,
           permissionId: permission.id,
         },
-      });
+      })
     }
   }
 
@@ -242,7 +255,7 @@ async function seedRolePermissions() {
         action: 'read',
         resource: { in: ['users'] },
       },
-    });
+    })
 
     for (const permission of userPermissions) {
       await prisma.rolePermission.upsert({
@@ -257,15 +270,15 @@ async function seedRolePermissions() {
           roleId: user.id,
           permissionId: permission.id,
         },
-      });
+      })
     }
   }
 
-  console.log('✅ Role permissions assigned successfully');
+  console.log('✅ Role permissions assigned successfully')
 }
 
 async function seedBranches() {
-  console.log('🏢 Seeding branches...');
+  console.log('🏢 Seeding branches...')
 
   const hqBranch = await prisma.branch.upsert({
     where: { code: 'HQ' },
@@ -279,29 +292,29 @@ async function seedBranches() {
       email: 'hq@repairshop.com',
       isActive: true,
     },
-  });
+  })
 
-  console.log('✅ HQ branch created:', hqBranch.name);
+  console.log('✅ HQ branch created:', hqBranch.name)
 }
 
 async function seedSuperAdmin() {
-  console.log('👤 Seeding super admin user...');
+  console.log('👤 Seeding super admin user...')
 
-  const ADMIN_EMAIL = 'admin@repairshop.com';
-  const ADMIN_PASSWORD = 'Admin123!'; // Strong default password
+  const ADMIN_EMAIL = 'admin@repairshop.com'
+  const ADMIN_PASSWORD = 'Admin123!' // Strong default password
 
   // Create admin user in Supabase Auth first
-  const supabase = createAdminClient();
+  const supabase = createAdminClient()
 
   // Check if auth user already exists
-  const { data: existingAuthUsers } = await supabase.auth.admin.listUsers();
-  const existingAuthUser = existingAuthUsers.users.find(u => u.email === ADMIN_EMAIL);
+  const { data: existingAuthUsers } = await supabase.auth.admin.listUsers()
+  const existingAuthUser = existingAuthUsers.users.find(u => u.email === ADMIN_EMAIL)
 
-  let authUserId: string;
+  let authUserId: string
 
   if (existingAuthUser) {
-    console.log('ℹ️  Auth user already exists, using existing ID');
-    authUserId = existingAuthUser.id;
+    console.log('ℹ️  Auth user already exists, using existing ID')
+    authUserId = existingAuthUser.id
   } else {
     // Create new auth user
     const { data: authData, error: authError } = await supabase.auth.admin.createUser({
@@ -311,14 +324,14 @@ async function seedSuperAdmin() {
       user_metadata: {
         full_name: 'Super Administrator',
       },
-    });
+    })
 
     if (authError || !authData.user) {
-      throw new Error(`Failed to create auth user: ${authError?.message}`);
+      throw new Error(`Failed to create auth user: ${authError?.message}`)
     }
 
-    authUserId = authData.user.id;
-    console.log('✅ Supabase Auth user created');
+    authUserId = authData.user.id
+    console.log('✅ Supabase Auth user created')
   }
 
   // Create user in database
@@ -329,15 +342,15 @@ async function seedSuperAdmin() {
       id: authUserId, // Use Supabase auth user ID
       email: ADMIN_EMAIL,
     },
-  });
+  })
 
   // Get HQ branch
   const hqBranch = await prisma.branch.findUnique({
     where: { code: 'HQ' },
-  });
+  })
 
   if (!hqBranch) {
-    throw new Error('HQ branch not found');
+    throw new Error('HQ branch not found')
   }
 
   // Create profile
@@ -351,15 +364,15 @@ async function seedSuperAdmin() {
       status: UserStatus.ACTIVE,
       branchId: hqBranch.id,
     },
-  });
+  })
 
   // Get Super Admin role
   const superAdminRole = await prisma.role.findUnique({
     where: { type: RoleType.SUPER_ADMIN },
-  });
+  })
 
   if (!superAdminRole) {
-    throw new Error('Super Admin role not found');
+    throw new Error('Super Admin role not found')
   }
 
   // Assign role to user
@@ -375,36 +388,36 @@ async function seedSuperAdmin() {
       profileId: profile.id,
       roleId: superAdminRole.id,
     },
-  });
+  })
 
-  console.log('✅ Super admin user created');
-  console.log('📧 Email:', ADMIN_EMAIL);
-  console.log('🔑 Password:', ADMIN_PASSWORD);
-  console.log('⚠️  Please change this password after first login!');
+  console.log('✅ Super admin user created')
+  console.log('📧 Email:', ADMIN_EMAIL)
+  console.log('🔑 Password:', ADMIN_PASSWORD)
+  console.log('⚠️  Please change this password after first login!')
 }
 
 async function main() {
-  console.log('🌱 Starting database seeding...\n');
+  console.log('🌱 Starting database seeding...\n')
 
   try {
-    await seedBranches();
-    await seedRoles();
-    await seedPermissions();
-    await seedRolePermissions();
-    await seedSuperAdmin();
+    await seedBranches()
+    await seedRoles()
+    await seedPermissions()
+    await seedRolePermissions()
+    await seedSuperAdmin()
 
-    console.log('\n✨ Database seeding completed successfully!');
+    console.log('\n✨ Database seeding completed successfully!')
   } catch (error) {
-    console.error('❌ Error seeding database:', error);
-    throw error;
+    console.error('❌ Error seeding database:', error)
+    throw error
   }
 }
 
 main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
+  .catch(e => {
+    console.error(e)
+    process.exit(1)
   })
   .finally(async () => {
-    await prisma.$disconnect();
-  });
+    await prisma.$disconnect()
+  })

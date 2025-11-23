@@ -1,8 +1,8 @@
-'use client';
+'use client'
 
-import { useEffect, useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { useEffect, useState } from 'react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import {
   Table,
   TableBody,
@@ -10,7 +10,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from '@/components/ui/table'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,90 +20,90 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import { Badge } from '@/components/ui/badge';
-import { toast } from 'sonner';
-import { getRolesAction, deleteRoleAction } from '../actions/role.actions';
-import { RoleForm } from './role-form';
-import { Pencil, Trash2, Plus, Users, Shield } from 'lucide-react';
+} from '@/components/ui/alert-dialog'
+import { Badge } from '@/components/ui/badge'
+import { toast } from 'sonner'
+import { getRolesAction, deleteRoleAction } from '../actions/role.actions'
+import { RoleForm } from './role-form'
+import { Pencil, Trash2, Plus, Users, Shield } from 'lucide-react'
 
 type Role = {
-  id: string;
-  name: string;
-  type: string;
-  level: number;
-  description: string | null;
-  userCount: number;
-  permissionCount: number;
-  createdAt: Date;
-  updatedAt: Date;
-};
+  id: string
+  name: string
+  type: string
+  level: number
+  description: string | null
+  userCount: number
+  permissionCount: number
+  createdAt: Date
+  updatedAt: Date
+}
 
 export function RoleManagement() {
-  const [roles, setRoles] = useState<Role[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showCreateForm, setShowCreateForm] = useState(false);
-  const [editingRole, setEditingRole] = useState<Role | null>(null);
-  const [deletingRole, setDeletingRole] = useState<Role | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [roles, setRoles] = useState<Role[]>([])
+  const [loading, setLoading] = useState(true)
+  const [showCreateForm, setShowCreateForm] = useState(false)
+  const [editingRole, setEditingRole] = useState<Role | null>(null)
+  const [deletingRole, setDeletingRole] = useState<Role | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const fetchRoles = async () => {
-    setLoading(true);
+    setLoading(true)
     try {
-      const data = await getRolesAction();
-      setRoles(data as Role[]);
+      const data = await getRolesAction()
+      setRoles(data as Role[])
     } catch (error) {
-      toast.error('Failed to load roles');
-      console.error('Error fetching roles:', error);
+      toast.error('Failed to load roles')
+      console.error('Error fetching roles:', error)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   useEffect(() => {
-    fetchRoles();
-  }, []);
+    fetchRoles()
+  }, [])
 
   const handleDelete = async () => {
-    if (!deletingRole) return;
+    if (!deletingRole) return
 
-    setIsDeleting(true);
+    setIsDeleting(true)
     try {
-      const result = await deleteRoleAction(deletingRole.id);
+      const result = await deleteRoleAction(deletingRole.id)
 
       if (result.success) {
-        toast.success('Role deleted successfully');
-        setDeletingRole(null);
-        fetchRoles();
+        toast.success('Role deleted successfully')
+        setDeletingRole(null)
+        fetchRoles()
       } else {
-        toast.error(result.error || 'Failed to delete role');
+        toast.error(result.error || 'Failed to delete role')
       }
     } catch (error) {
-      toast.error('An error occurred while deleting role');
-      console.error('Delete error:', error);
+      toast.error('An error occurred while deleting role')
+      console.error('Delete error:', error)
     } finally {
-      setIsDeleting(false);
+      setIsDeleting(false)
     }
-  };
+  }
 
   const handleFormSuccess = () => {
-    setShowCreateForm(false);
-    setEditingRole(null);
-    fetchRoles();
-  };
+    setShowCreateForm(false)
+    setEditingRole(null)
+    fetchRoles()
+  }
 
   const handleCancelForm = () => {
-    setShowCreateForm(false);
-    setEditingRole(null);
-  };
+    setShowCreateForm(false)
+    setEditingRole(null)
+  }
 
   // Get badge color based on role level
   const getLevelBadge = (level: number) => {
-    if (level === 2) return <Badge variant="destructive">Level {level}</Badge>;
-    if (level === 3) return <Badge variant="default">Level {level}</Badge>;
-    if (level === 4) return <Badge variant="secondary">Level {level}</Badge>;
-    return <Badge variant="outline">Level {level}</Badge>;
-  };
+    if (level === 2) return <Badge variant="destructive">Level {level}</Badge>
+    if (level === 3) return <Badge variant="default">Level {level}</Badge>
+    if (level === 4) return <Badge variant="secondary">Level {level}</Badge>
+    return <Badge variant="outline">Level {level}</Badge>
+  }
 
   if (loading) {
     return (
@@ -112,7 +112,7 @@ export function RoleManagement() {
           <p>Loading roles...</p>
         </CardContent>
       </Card>
-    );
+    )
   }
 
   // Show form if creating or editing
@@ -123,7 +123,7 @@ export function RoleManagement() {
         onSuccess={handleFormSuccess}
         onCancel={handleCancelForm}
       />
-    );
+    )
   }
 
   return (
@@ -138,7 +138,7 @@ export function RoleManagement() {
               </CardDescription>
             </div>
             <Button onClick={() => setShowCreateForm(true)}>
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus className="mr-2 h-4 w-4" />
               Create Role
             </Button>
           </div>
@@ -160,31 +160,27 @@ export function RoleManagement() {
               <TableBody>
                 {roles.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center text-muted-foreground">
+                    <TableCell colSpan={7} className="text-muted-foreground text-center">
                       No roles found
                     </TableCell>
                   </TableRow>
                 ) : (
-                  roles.map((role) => (
+                  roles.map(role => (
                     <TableRow key={role.id}>
                       <TableCell className="font-medium">{role.name}</TableCell>
                       <TableCell>
-                        <code className="text-xs bg-muted px-2 py-1 rounded">
-                          {role.type}
-                        </code>
+                        <code className="bg-muted rounded px-2 py-1 text-xs">{role.type}</code>
                       </TableCell>
-                      <TableCell className="text-center">
-                        {getLevelBadge(role.level)}
-                      </TableCell>
+                      <TableCell className="text-center">{getLevelBadge(role.level)}</TableCell>
                       <TableCell className="text-center">
                         <div className="flex items-center justify-center gap-1">
-                          <Users className="h-4 w-4 text-muted-foreground" />
+                          <Users className="text-muted-foreground h-4 w-4" />
                           <span>{role.userCount}</span>
                         </div>
                       </TableCell>
                       <TableCell className="text-center">
                         <div className="flex items-center justify-center gap-1">
-                          <Shield className="h-4 w-4 text-muted-foreground" />
+                          <Shield className="text-muted-foreground h-4 w-4" />
                           <span>{role.permissionCount}</span>
                         </div>
                       </TableCell>
@@ -195,11 +191,7 @@ export function RoleManagement() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setEditingRole(role)}
-                          >
+                          <Button variant="ghost" size="sm" onClick={() => setEditingRole(role)}>
                             <Pencil className="h-4 w-4" />
                           </Button>
                           <Button
@@ -225,8 +217,8 @@ export function RoleManagement() {
           </div>
 
           {/* Info */}
-          <div className="mt-4 p-4 bg-muted rounded-lg">
-            <p className="text-sm text-muted-foreground">
+          <div className="bg-muted mt-4 rounded-lg p-4">
+            <p className="text-muted-foreground text-sm">
               <strong>Note:</strong> Level determines role hierarchy (2 = highest, 6 = lowest).
               Roles cannot be deleted if users are assigned. Type and level are immutable after
               creation.
@@ -249,20 +241,20 @@ export function RoleManagement() {
               removed.
               <br />
               <br />
-              <span className="text-red-600 font-semibold">Type DELETE to confirm:</span>
+              <span className="font-semibold text-red-600">Type DELETE to confirm:</span>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="my-4">
             <input
               type="text"
               placeholder="Type DELETE"
-              className="w-full px-3 py-2 border rounded-md"
+              className="w-full rounded-md border px-3 py-2"
               id="delete-confirm"
-              onInput={(e) => {
-                const input = e.currentTarget;
-                const button = document.getElementById('delete-confirm-button');
+              onInput={e => {
+                const input = e.currentTarget
+                const button = document.getElementById('delete-confirm-button')
                 if (button) {
-                  (button as HTMLButtonElement).disabled = input.value !== 'DELETE';
+                  ;(button as HTMLButtonElement).disabled = input.value !== 'DELETE'
                 }
               }}
             />
@@ -272,9 +264,9 @@ export function RoleManagement() {
             <AlertDialogAction
               id="delete-confirm-button"
               disabled={true}
-              onClick={(e) => {
-                e.preventDefault();
-                handleDelete();
+              onClick={e => {
+                e.preventDefault()
+                handleDelete()
               }}
               className="bg-red-600 hover:bg-red-700"
             >
@@ -284,5 +276,5 @@ export function RoleManagement() {
         </AlertDialogContent>
       </AlertDialog>
     </>
-  );
+  )
 }

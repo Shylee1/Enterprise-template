@@ -1,9 +1,9 @@
-'use server';
+'use server'
 
-import { prisma } from '@/lib/prisma';
-import { getCurrentUser } from '@/features/auth/utils';
-import { RoleType } from '@/lib/generated/prisma';
-import type { AuditLogFilters, PaginatedAuditLogs } from '../types';
+import { prisma } from '@/lib/prisma'
+import { getCurrentUser } from '@/features/auth/utils'
+import { RoleType } from '@/lib/generated/prisma'
+import type { AuditLogFilters, PaginatedAuditLogs } from '../types'
 
 /**
  * Get paginated audit logs (admin only)
@@ -11,57 +11,48 @@ import type { AuditLogFilters, PaginatedAuditLogs } from '../types';
 export async function getAuditLogs(filters: AuditLogFilters = {}): Promise<PaginatedAuditLogs> {
   try {
     // Check if user is authenticated
-    const currentUser = await getCurrentUser();
+    const currentUser = await getCurrentUser()
 
     if (!currentUser) {
-      throw new Error('Unauthorized: You must be logged in');
+      throw new Error('Unauthorized: You must be logged in')
     }
 
     // Check if user is admin (Super Admin, Regional Manager, or Admin Staff)
-    const adminRoles = [RoleType.SUPER_ADMIN, RoleType.REGIONAL_MANAGER, RoleType.ADMIN_STAFF];
-    const isAdmin = currentUser.profile.userRoles.some((ur) =>
+    const adminRoles = [RoleType.SUPER_ADMIN, RoleType.REGIONAL_MANAGER, RoleType.ADMIN_STAFF]
+    const isAdmin = currentUser.profile.userRoles.some(ur =>
       (adminRoles as string[]).includes(ur.role.type)
-    );
+    )
 
     if (!isAdmin) {
-      throw new Error('Unauthorized: Only administrators can view audit logs');
+      throw new Error('Unauthorized: Only administrators can view audit logs')
     }
 
-    const {
-      userId,
-      resource,
-      action,
-      dateFrom,
-      dateTo,
-      search,
-      page = 1,
-      limit = 20,
-    } = filters;
+    const { userId, resource, action, dateFrom, dateTo, search, page = 1, limit = 20 } = filters
 
     // Build where clause
-    const where: any = {};
+    const where: any = {}
 
     if (userId) {
-      where.userId = userId;
+      where.userId = userId
     }
 
     if (resource) {
-      where.resource = resource;
+      where.resource = resource
     }
 
     if (action) {
-      where.action = action;
+      where.action = action
     }
 
     if (dateFrom || dateTo) {
-      where.createdAt = {};
+      where.createdAt = {}
 
       if (dateFrom) {
-        where.createdAt.gte = dateFrom;
+        where.createdAt.gte = dateFrom
       }
 
       if (dateTo) {
-        where.createdAt.lte = dateTo;
+        where.createdAt.lte = dateTo
       }
     }
 
@@ -97,15 +88,15 @@ export async function getAuditLogs(filters: AuditLogFilters = {}): Promise<Pagin
             mode: 'insensitive',
           },
         },
-      ];
+      ]
     }
 
     // Get total count
-    const total = await prisma.auditLog.count({ where });
+    const total = await prisma.auditLog.count({ where })
 
     // Calculate pagination
-    const totalPages = Math.ceil(total / limit);
-    const skip = (page - 1) * limit;
+    const totalPages = Math.ceil(total / limit)
+    const skip = (page - 1) * limit
 
     // Get paginated data
     const logs = await prisma.auditLog.findMany({
@@ -128,7 +119,7 @@ export async function getAuditLogs(filters: AuditLogFilters = {}): Promise<Pagin
       },
       skip,
       take: limit,
-    });
+    })
 
     return {
       data: logs,
@@ -136,9 +127,9 @@ export async function getAuditLogs(filters: AuditLogFilters = {}): Promise<Pagin
       page,
       limit,
       totalPages,
-    };
+    }
   } catch (error) {
-    console.error('Error getting audit logs:', error);
-    throw error;
+    console.error('Error getting audit logs:', error)
+    throw error
   }
 }

@@ -1,19 +1,19 @@
-import { AuditAction } from '@/lib/generated/prisma';
-import { prisma } from '@/lib/prisma';
-import { getCurrentUser } from '@/features/auth/utils/get-current-user';
-import { headers } from 'next/headers';
+import { AuditAction } from '@/lib/generated/prisma'
+import { prisma } from '@/lib/prisma'
+import { getCurrentUser } from '@/features/auth/utils/get-current-user'
+import { headers } from 'next/headers'
 
 /**
  * Audit log entry data
  */
 export interface CreateAuditLogInput {
-  action: AuditAction;
-  resource: string;
-  resourceId: string;
+  action: AuditAction
+  resource: string
+  resourceId: string
   changes?: {
-    before?: any;
-    after?: any;
-  };
+    before?: any
+    after?: any
+  }
 }
 
 /**
@@ -21,23 +21,23 @@ export interface CreateAuditLogInput {
  */
 async function getClientIp(): Promise<string | null> {
   try {
-    const headersList = await headers();
+    const headersList = await headers()
 
     // Try various headers that might contain the real IP
-    const forwardedFor = headersList.get('x-forwarded-for');
+    const forwardedFor = headersList.get('x-forwarded-for')
     if (forwardedFor) {
-      return forwardedFor.split(',')[0].trim();
+      return forwardedFor.split(',')[0].trim()
     }
 
-    const realIp = headersList.get('x-real-ip');
+    const realIp = headersList.get('x-real-ip')
     if (realIp) {
-      return realIp;
+      return realIp
     }
 
-    return null;
+    return null
   } catch (error) {
-    console.error('Error getting client IP:', error);
-    return null;
+    console.error('Error getting client IP:', error)
+    return null
   }
 }
 
@@ -46,11 +46,11 @@ async function getClientIp(): Promise<string | null> {
  */
 async function getUserAgent(): Promise<string | null> {
   try {
-    const headersList = await headers();
-    return headersList.get('user-agent');
+    const headersList = await headers()
+    return headersList.get('user-agent')
   } catch (error) {
-    console.error('Error getting user agent:', error);
-    return null;
+    console.error('Error getting user agent:', error)
+    return null
   }
 }
 
@@ -59,15 +59,15 @@ async function getUserAgent(): Promise<string | null> {
  */
 export async function createAuditLog(input: CreateAuditLogInput): Promise<void> {
   try {
-    const currentUser = await getCurrentUser();
+    const currentUser = await getCurrentUser()
 
     if (!currentUser) {
-      console.warn('Cannot create audit log: No authenticated user');
-      return;
+      console.warn('Cannot create audit log: No authenticated user')
+      return
     }
 
-    const ipAddress = await getClientIp();
-    const userAgent = await getUserAgent();
+    const ipAddress = await getClientIp()
+    const userAgent = await getUserAgent()
 
     await prisma.auditLog.create({
       data: {
@@ -75,14 +75,14 @@ export async function createAuditLog(input: CreateAuditLogInput): Promise<void> 
         action: input.action,
         resource: input.resource,
         resourceId: input.resourceId,
-        changes: input.changes,
+        changes: input.changes ?? undefined,
         ipAddress,
         userAgent,
       },
-    });
+    })
   } catch (error) {
     // Log error but don't throw - we don't want audit logging to break the app
-    console.error('Error creating audit log:', error);
+    console.error('Error creating audit log:', error)
   }
 }
 
@@ -97,7 +97,7 @@ export async function logCreate(resource: string, resourceId: string, data: any)
     changes: {
       after: data,
     },
-  });
+  })
 }
 
 /**
@@ -117,7 +117,7 @@ export async function logUpdate(
       before,
       after,
     },
-  });
+  })
 }
 
 /**
@@ -131,7 +131,7 @@ export async function logDelete(resource: string, resourceId: string, data: any)
     changes: {
       before: data,
     },
-  });
+  })
 }
 
 /**
@@ -139,8 +139,8 @@ export async function logDelete(resource: string, resourceId: string, data: any)
  */
 export async function logLogin(userId: string): Promise<void> {
   try {
-    const ipAddress = await getClientIp();
-    const userAgent = await getUserAgent();
+    const ipAddress = await getClientIp()
+    const userAgent = await getUserAgent()
 
     await prisma.auditLog.create({
       data: {
@@ -151,9 +151,9 @@ export async function logLogin(userId: string): Promise<void> {
         ipAddress,
         userAgent,
       },
-    });
+    })
   } catch (error) {
-    console.error('Error logging login:', error);
+    console.error('Error logging login:', error)
   }
 }
 
@@ -162,8 +162,8 @@ export async function logLogin(userId: string): Promise<void> {
  */
 export async function logLogout(userId: string): Promise<void> {
   try {
-    const ipAddress = await getClientIp();
-    const userAgent = await getUserAgent();
+    const ipAddress = await getClientIp()
+    const userAgent = await getUserAgent()
 
     await prisma.auditLog.create({
       data: {
@@ -174,8 +174,8 @@ export async function logLogout(userId: string): Promise<void> {
         ipAddress,
         userAgent,
       },
-    });
+    })
   } catch (error) {
-    console.error('Error logging logout:', error);
+    console.error('Error logging logout:', error)
   }
 }

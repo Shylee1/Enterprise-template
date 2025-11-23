@@ -1,48 +1,48 @@
-'use client';
+'use client'
 
-import { useEffect, useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { toast } from 'sonner';
-import { getRolePermissionsAction, updateRolePermissionsAction } from '../actions';
+import { useEffect, useState } from 'react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
+import { toast } from 'sonner'
+import { getRolePermissionsAction, updateRolePermissionsAction } from '../actions'
 
 type RolePermission = {
-  roleId: string;
-  roleName: string;
-  roleType: string;
+  roleId: string
+  roleName: string
+  roleType: string
   permissions: {
-    id: string;
-    resource: string;
-    action: string;
-    scope: string;
-    enabled: boolean;
-  }[];
-};
+    id: string
+    resource: string
+    action: string
+    scope: string
+    enabled: boolean
+  }[]
+}
 
 export function PermissionMatrix() {
-  const [roles, setRoles] = useState<RolePermission[]>([]);
-  const [originalRoles, setOriginalRoles] = useState<RolePermission[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [roles, setRoles] = useState<RolePermission[]>([])
+  const [originalRoles, setOriginalRoles] = useState<RolePermission[]>([])
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    fetchRolePermissions();
-  }, []);
+    fetchRolePermissions()
+  }, [])
 
   const fetchRolePermissions = async () => {
-    setLoading(true);
+    setLoading(true)
     try {
-      const data = await getRolePermissionsAction();
-      setRoles(data);
+      const data = await getRolePermissionsAction()
+      setRoles(data)
       // Store original state for comparison
-      setOriginalRoles(JSON.parse(JSON.stringify(data)));
+      setOriginalRoles(JSON.parse(JSON.stringify(data)))
     } catch (error) {
-      toast.error('Failed to load permissions');
+      toast.error('Failed to load permissions')
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   const togglePermission = (roleId: string, permissionId: string) => {
     setRoles(prevRoles =>
@@ -56,47 +56,51 @@ export function PermissionMatrix() {
             }
           : role
       )
-    );
-  };
+    )
+  }
 
   const saveChanges = async () => {
-    setSaving(true);
+    setSaving(true)
     try {
-      await updateRolePermissionsAction(roles);
-      toast.success('Permissions updated successfully');
+      await updateRolePermissionsAction(roles)
+      toast.success('Permissions updated successfully')
       // Update original state after successful save
-      setOriginalRoles(JSON.parse(JSON.stringify(roles)));
+      setOriginalRoles(JSON.parse(JSON.stringify(roles)))
     } catch (error) {
-      toast.error('Failed to update permissions');
+      toast.error('Failed to update permissions')
     } finally {
-      setSaving(false);
+      setSaving(false)
     }
-  };
+  }
 
   // Check if a permission has been changed
   const isPermissionChanged = (roleId: string, permissionId: string): boolean => {
-    const currentRole = roles.find(r => r.roleId === roleId);
-    const originalRole = originalRoles.find(r => r.roleId === roleId);
+    const currentRole = roles.find(r => r.roleId === roleId)
+    const originalRole = originalRoles.find(r => r.roleId === roleId)
 
-    if (!currentRole || !originalRole) return false;
+    if (!currentRole || !originalRole) return false
 
-    const currentPerm = currentRole.permissions.find(p => p.id === permissionId);
-    const originalPerm = originalRole.permissions.find(p => p.id === permissionId);
+    const currentPerm = currentRole.permissions.find(p => p.id === permissionId)
+    const originalPerm = originalRole.permissions.find(p => p.id === permissionId)
 
-    return currentPerm?.enabled !== originalPerm?.enabled;
-  };
+    return currentPerm?.enabled !== originalPerm?.enabled
+  }
 
   // Check if there are any unsaved changes
   const hasUnsavedChanges = (): boolean => {
-    return JSON.stringify(roles) !== JSON.stringify(originalRoles);
-  };
+    return JSON.stringify(roles) !== JSON.stringify(originalRoles)
+  }
 
   if (loading) {
-    return <Card><CardContent className="p-6">Loading permissions...</CardContent></Card>;
+    return (
+      <Card>
+        <CardContent className="p-6">Loading permissions...</CardContent>
+      </Card>
+    )
   }
 
   // Group permissions by resource
-  const resources = Array.from(new Set(roles[0]?.permissions.map(p => p.resource) || []));
+  const resources = Array.from(new Set(roles[0]?.permissions.map(p => p.resource) || []))
 
   return (
     <Card>
@@ -114,11 +118,11 @@ export function PermissionMatrix() {
               <table className="w-full border-collapse">
                 <thead>
                   <tr className="border-b">
-                    <th className="text-left p-2">Role</th>
-                    <th className="text-center p-2">Create</th>
-                    <th className="text-center p-2">Read</th>
-                    <th className="text-center p-2">Update</th>
-                    <th className="text-center p-2">Delete</th>
+                    <th className="p-2 text-left">Role</th>
+                    <th className="p-2 text-center">Create</th>
+                    <th className="p-2 text-center">Read</th>
+                    <th className="p-2 text-center">Update</th>
+                    <th className="p-2 text-center">Delete</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -128,12 +132,14 @@ export function PermissionMatrix() {
                       {['create', 'read', 'update', 'delete'].map(action => {
                         const perm = role.permissions.find(
                           p => p.resource === resource && p.action === action
-                        );
-                        const hasChanged = perm && isPermissionChanged(role.roleId, perm.id);
+                        )
+                        const hasChanged = perm && isPermissionChanged(role.roleId, perm.id)
                         return (
-                          <td key={action} className="text-center p-2">
+                          <td key={action} className="p-2 text-center">
                             {perm && (
-                              <div className={`inline-block ${hasChanged ? 'ring-2 ring-orange-500 rounded-full' : ''}`}>
+                              <div
+                                className={`inline-block ${hasChanged ? 'rounded-full ring-2 ring-orange-500' : ''}`}
+                              >
                                 <Switch
                                   checked={perm.enabled}
                                   onCheckedChange={() => togglePermission(role.roleId, perm.id)}
@@ -141,7 +147,7 @@ export function PermissionMatrix() {
                               </div>
                             )}
                           </td>
-                        );
+                        )
                       })}
                     </tr>
                   ))}
@@ -160,12 +166,10 @@ export function PermissionMatrix() {
             {saving ? 'Saving...' : 'Save Permission Changes'}
           </Button>
           {hasUnsavedChanges() && (
-            <span className="text-sm text-orange-600 font-medium">
-              ⚠️ Unsaved changes
-            </span>
+            <span className="text-sm font-medium text-orange-600">⚠️ Unsaved changes</span>
           )}
         </div>
       </CardContent>
     </Card>
-  );
+  )
 }

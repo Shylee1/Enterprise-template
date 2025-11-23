@@ -5,6 +5,7 @@
 Multi-branch SaaS platform dengan branch hierarchy dan RBAC system.
 
 ### Core Components
+
 ```
 ┌─────────────────────────────────────┐
 │     Next.js App (Frontend)          │
@@ -41,6 +42,7 @@ Multi-branch SaaS platform dengan branch hierarchy dan RBAC system.
 ## Database Schema
 
 ### Core Tables
+
 - **users** - User accounts (Supabase Auth)
 - **profiles** - Extended user data
 - **branches** - Organization hierarchy
@@ -50,6 +52,7 @@ Multi-branch SaaS platform dengan branch hierarchy dan RBAC system.
 - **role_permissions** - Role-Permission mapping
 
 ### Relationships
+
 ```
 users 1──────* profiles
 profiles *──────* roles (via user_roles)
@@ -61,6 +64,7 @@ branches 1──────* branches (self-referencing, parent_id)
 ## RBAC Model
 
 ### Role Hierarchy
+
 ```
 Super Admin (level 1)
     ↓
@@ -76,14 +80,17 @@ User (level 6)
 ```
 
 ### Permission Format
+
 `{resource}:{action}:{scope}`
 
 Examples:
+
 - `users:create:own`
 - `users:read:branch`
 - `branches:update:all`
 
 ### Access Control
+
 - Higher role level = more access
 - Branch hierarchy determines data visibility
 - HQ sees all branches
@@ -102,6 +109,7 @@ Headquarters (HQ)
 ```
 
 ### Data Access Rules
+
 - **HQ users**: Access all branches
 - **Branch users**: Access own branch + sub-branches
 - **Sub-branch users**: Access only own sub-branch

@@ -1,10 +1,10 @@
-'use client';
+'use client'
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { PermissionMatrix } from './permission-matrix';
-import { RoleManagement } from './role-management';
-import { DataSeeding } from './data-seeding';
-import { DatabaseReset } from './database-reset';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { PermissionMatrix } from './permission-matrix'
+import { RoleManagement } from './role-management'
+import { DataSeeding } from './data-seeding'
+import { DatabaseReset } from './database-reset'
 
 export function DevToolsDashboard() {
   return (
@@ -32,5 +32,5 @@ export function DevToolsDashboard() {
         <DatabaseReset />
       </TabsContent>
     </Tabs>
-  );
+  )
 }
