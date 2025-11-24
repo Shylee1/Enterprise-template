@@ -381,6 +381,113 @@ files:
 
 ---
 
+#### Task 1.9: Fix Branch Hierarchy System (Single HQ + Branch Data Isolation) ⚠️ PENDING
+
+```yaml
+priority: P1
+status: PENDING
+assignee: aguswirajati
+estimated_time: 3-4 hours
+dependencies: [Task 6]
+github_issue: https://github.com/aguswirajati/nextjs_repairshop/issues/30
+
+description: |
+  Fix implementation gaps in branch hierarchy system and establish
+  architectural clarity on single headquarters model with branch data isolation
+
+problem_statement:
+  - Database allows multiple HEADQUARTERS (no constraints)
+  - FK constraint error when editing HQ: branches_parent_id_fkey violation
+  - No application validation preventing duplicate HQ creation
+  - Missing onDelete action on parent relationship
+  - Unclear architectural intent (single vs multi-tenant)
+
+architectural_decision:
+  - Single Headquarters model (one company)
+  - Branch-scoped data for transactions/financials
+  - NOT multi-tenant (no multiple independent companies)
+
+implementation_phases:
+  Phase_1_Database_Schema_Fixes:
+    - [x] Update Prisma schema with onDelete: SetNull on parent relation
+    - [ ] Add unique constraint for HEADQUARTERS type
+    - [ ] Create migration: fix_branch_hierarchy_constraints
+    - [ ] Apply migration to database
+
+  Phase_2_Application_Validation:
+    - [ ] Add HQ uniqueness check in branch.service.ts
+    - [ ] Update error messages in create-branch action
+    - [ ] Update error messages in update-branch action
+    - [ ] Improve validation feedback
+
+  Phase_3_Data_Cleanup:
+    - [ ] Create cleanup script: scripts/fix-duplicate-hq.ts
+    - [ ] Handle existing duplicate HQ (keep 'HQ', convert others to BRANCH)
+    - [ ] Update parent relationships
+    - [ ] Test cleanup on development data
+
+  Phase_4_Documentation:
+    - [ ] Create docs/ARCHITECTURE.md
+    - [ ] Document single HQ model
+    - [ ] Document branch data isolation pattern
+    - [ ] Include RBAC query patterns
+    - [ ] Update workflow.md
+
+acceptance_criteria:
+  - [ ] Database migration applied successfully
+  - [ ] Cannot create multiple HEADQUARTERS
+  - [ ] Can create BRANCH/SUB_BRANCH under HQ
+  - [ ] Can edit HQ without FK constraint errors
+  - [ ] Can edit BRANCH/SUB_BRANCH without issues
+  - [ ] Error messages are clear and helpful
+  - [ ] Existing duplicate HQ (if any) are cleaned up
+  - [ ] All tests pass (npm run build)
+  - [ ] Architecture documented in docs/ARCHITECTURE.md
+
+testing_checklist:
+  Test_Case_1_Create_HQ:
+    - Can create first HQ with code HQ
+    - Cannot create second HQ (should reject with clear error)
+
+  Test_Case_2_Edit_HQ:
+    - Can update HQ name, address, contact info
+    - Cannot set parentId on HQ
+    - No FK constraint errors
+
+  Test_Case_3_Create_Branch_Hierarchy:
+    - Can create BRANCH under HQ
+    - Can create SUB_BRANCH under BRANCH
+    - Cannot exceed MAX_DEPTH (5 levels)
+
+  Test_Case_4_Delete_Deactivate:
+    - Can deactivate HQ
+    - Can delete BRANCH (children get parentId = null via onDelete: SetNull)
+    - No orphaned records
+
+files:
+  - prisma/schema.prisma (Modify - Add FK onDelete, unique constraint)
+  - features/branches/services/branch.service.ts (Modify - Add HQ uniqueness validation)
+  - features/branches/actions/create-branch.ts (Modify - Improve error messages)
+  - features/branches/actions/update-branch.ts (Modify - Improve error messages)
+  - scripts/fix-duplicate-hq.ts (Create - Cleanup script)
+  - docs/ARCHITECTURE.md (Create - Document architecture)
+  - docs/workflow.md (Update - Add completed task)
+
+commit_strategy:
+  - fix: add database constraints for single HQ enforcement
+  - fix: add application validation for HQ uniqueness
+  - chore: document branch architecture and cleanup data
+
+notes: |
+  Architectural Clarity:
+  - Single HQ model chosen over multi-tenant
+  - Branch data isolation for transactions/financials (not multi-tenancy)
+  - Future-proof: can migrate to multi-tenant if needed
+  - YAGNI principle: start simple, add complexity when required
+```
+
+---
+
 ## ✅ Completed Phases
 
 ### Phase 1: Database Foundation ✅ (2025-01-08)
