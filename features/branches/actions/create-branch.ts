@@ -7,6 +7,7 @@ import { checkPermission, canAccessBranch } from '@/lib/rbac'
 import { PermissionScope, RoleType } from '@/lib/generated/prisma'
 import { getCurrentUser } from '@/features/auth/utils'
 import { logCreate } from '@/features/audit/services'
+import { validateBranchDepth } from '@/lib/utils/branch-depth'
 import type { ActionResult } from '@/features/auth/types'
 
 export async function createBranchAction(data: any): Promise<ActionResult> {
@@ -67,6 +68,16 @@ export async function createBranchAction(data: any): Promise<ActionResult> {
           success: false,
           error: 'Unauthorized: You can only create branches under branches within your hierarchy',
         }
+      }
+    }
+
+    // Validate branch depth
+    const depthValidation = await validateBranchDepth(parentId || null)
+
+    if (!depthValidation.valid) {
+      return {
+        success: false,
+        error: depthValidation.message || 'Maximum branch depth exceeded',
       }
     }
 

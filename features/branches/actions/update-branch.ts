@@ -6,6 +6,7 @@ import { updateBranch } from '../services'
 import { checkPermission } from '@/lib/rbac'
 import { PermissionScope } from '@/lib/generated/prisma'
 import { logUpdate } from '@/features/audit/services'
+import { validateBranchDepth } from '@/lib/utils/branch-depth'
 import { prisma } from '@/lib/prisma'
 import type { ActionResult } from '@/features/auth/types'
 
@@ -38,6 +39,18 @@ export async function updateBranchAction(branchId: string, data: any): Promise<A
     const branchBefore = await prisma.branch.findUnique({
       where: { id: branchId },
     })
+
+    // Validate branch depth if parent is changing
+    if (parentId !== undefined && parentId !== branchBefore?.parentId) {
+      const depthValidation = await validateBranchDepth(parentId || null)
+
+      if (!depthValidation.valid) {
+        return {
+          success: false,
+          error: depthValidation.message || 'Maximum branch depth exceeded',
+        }
+      }
+    }
 
     // Update branch
     await updateBranch(branchId, {
