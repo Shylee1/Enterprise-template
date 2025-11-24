@@ -829,7 +829,6 @@ nextjs-branch-boilerplate/
 
 **Format:**
 
-````markdown
 ### createUserAction
 
 **Location:** `features/users/actions/user.actions.ts`
@@ -853,7 +852,6 @@ nextjs-branch-boilerplate/
   roleIds: string[]
 }
 ```
-````
 
 **Output:**
 
@@ -874,9 +872,8 @@ const result = await createUserAction(formData)
 - Permission denied
 - Role level validation failed
 
-````
-
 **Acceptance Criteria:**
+
 - [ ] All server actions documented
 - [ ] Examples provided
 - [ ] Permissions clear
@@ -887,6 +884,7 @@ const result = await createUserAction(formData)
 ---
 
 ### Task 2.3: Configure Security Headers 🔒
+
 **Priority:** P1 (ESSENTIAL)
 **Time:** 1-2 hours
 **Impact:** MEDIUM - Security best practice
@@ -894,6 +892,7 @@ const result = await createUserAction(formData)
 **Action Items:**
 
 **Update `next.config.ts`:**
+
 ```typescript
 const nextConfig = {
   headers: async () => [
@@ -902,29 +901,29 @@ const nextConfig = {
       headers: [
         {
           key: 'X-Frame-Options',
-          value: 'DENY'
+          value: 'DENY',
         },
         {
           key: 'X-Content-Type-Options',
-          value: 'nosniff'
+          value: 'nosniff',
         },
         {
           key: 'Referrer-Policy',
-          value: 'strict-origin-when-cross-origin'
+          value: 'strict-origin-when-cross-origin',
         },
         {
           key: 'Permissions-Policy',
-          value: 'camera=(), microphone=(), geolocation=()'
+          value: 'camera=(), microphone=(), geolocation=()',
         },
         {
           key: 'X-XSS-Protection',
-          value: '1; mode=block'
-        }
-      ]
-    }
-  ]
+          value: '1; mode=block',
+        },
+      ],
+    },
+  ],
 }
-````
+```
 
 **Tasks:**
 

@@ -145,10 +145,40 @@ export async function updateRolePermissionsAction(roles: any[]) {
 }
 
 /**
+ * Check if sample data has been deployed
+ */
+export async function checkSampleDataDeployedAction() {
+  await checkSuperAdmin()
+
+  // Check for sample branches (MLG, JOG, SJOG)
+  const sampleBranches = await prisma.branch.findMany({
+    where: {
+      code: {
+        in: ['MLG', 'JOG', 'SJOG'],
+      },
+    },
+  })
+
+  return {
+    deployed: sampleBranches.length > 0,
+    count: sampleBranches.length,
+  }
+}
+
+/**
  * Seed sample test data
  */
 export async function seedSampleDataAction() {
   await checkSuperAdmin()
+
+  // Check if sample data already exists
+  const sampleCheck = await checkSampleDataDeployedAction()
+  if (sampleCheck.deployed) {
+    return {
+      success: false,
+      error: 'Sample data already deployed. Please reset database first to avoid duplication.',
+    }
+  }
 
   const supabase = createAdminClient()
 
