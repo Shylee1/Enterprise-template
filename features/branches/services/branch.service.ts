@@ -255,6 +255,19 @@ export async function createBranch(data: CreateBranchInput): Promise<BranchDetai
       }
     }
 
+    // Validate HQ uniqueness - only one active HQ allowed
+    if (type === BranchType.HEADQUARTERS) {
+      const existingHQ = await prisma.branch.findFirst({
+        where: withoutDeleted({
+          type: BranchType.HEADQUARTERS,
+        }),
+      })
+
+      if (existingHQ) {
+        throw new Error('Only one headquarters is allowed. An active headquarters already exists.')
+      }
+    }
+
     // Get current user for audit trail
     const currentUser = await getCurrentUser()
     const profileId = currentUser?.profile.id
@@ -386,6 +399,19 @@ export async function updateBranch(
         if (branchType !== BranchType.HEADQUARTERS) {
           throw new Error('Only Headquarters can exist without a parent')
         }
+      }
+    }
+
+    // Validate HQ uniqueness when changing type to HEADQUARTERS
+    if (type === BranchType.HEADQUARTERS && existingBranch.type !== BranchType.HEADQUARTERS) {
+      const existingHQ = await prisma.branch.findFirst({
+        where: withoutDeleted({
+          type: BranchType.HEADQUARTERS,
+        }),
+      })
+
+      if (existingHQ) {
+        throw new Error('Only one headquarters is allowed. An active headquarters already exists.')
       }
     }
 
