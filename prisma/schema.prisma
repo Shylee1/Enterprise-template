@@ -155,7 +155,7 @@ model Branch {
   deletedAt   DateTime?  @map("deleted_at")
 
   // Relations
-  parent   Branch?   @relation("BranchHierarchy", fields: [parentId], references: [id])
+  parent   Branch?   @relation("BranchHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
   children Branch[]  @relation("BranchHierarchy")
   profiles Profile[]
 
