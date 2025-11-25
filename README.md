@@ -144,12 +144,13 @@ Access developer tools at `/admin/dev-tools` (Super Admin only):
 ## 📚 Documentation
 
 - [Architecture Documentation](docs/ARCHITECTURE.md) - System design and patterns
+- [API Reference](docs/API.md) - Complete API documentation for all server actions and services
 - [Deployment Guide](docs/DEPLOYMENT.md) - Production deployment to Vercel and Supabase
 - [Code Style Guide](docs/CODE_STYLE.md) - Code formatting and conventions
 - [Audit Trail Guide](docs/AUDIT_TRAIL_IMPLEMENTATION_GUIDE.md) - Audit logging implementation
 - [Workflow](docs/workflow.md) - Development progress and tasks
 
-> **Note:** API reference and contribution guidelines will be added in Week 2-3 of development.
+> **Note:** Contribution guidelines will be added in Week 3 of development.
 
 ## 🛡️ Security
 
@@ -174,7 +175,7 @@ Access developer tools at `/admin/dev-tools` (Super Admin only):
 ### Week 2 (Current - P1: Essential Features)
 
 - [x] Deployment guide
-- [ ] API documentation
+- [x] API documentation
 - [ ] Security headers
 - [ ] Rate limiting
 - [ ] Notification system
