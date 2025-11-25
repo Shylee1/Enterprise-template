@@ -144,10 +144,12 @@ Access developer tools at `/admin/dev-tools` (Super Admin only):
 ## 📚 Documentation
 
 - [Architecture Documentation](docs/ARCHITECTURE.md) - System design and patterns
-- [Workflow](docs/workflow.md) - Development progress and tasks
+- [Deployment Guide](docs/DEPLOYMENT.md) - Production deployment to Vercel and Supabase
+- [Code Style Guide](docs/CODE_STYLE.md) - Code formatting and conventions
 - [Audit Trail Guide](docs/AUDIT_TRAIL_IMPLEMENTATION_GUIDE.md) - Audit logging implementation
+- [Workflow](docs/workflow.md) - Development progress and tasks
 
-> **Note:** Comprehensive documentation including API reference, deployment guide, and contribution guidelines will be added in Week 4 of development.
+> **Note:** API reference and contribution guidelines will be added in Week 2-3 of development.
 
 ## 🛡️ Security
 
@@ -160,18 +162,18 @@ Access developer tools at `/admin/dev-tools` (Super Admin only):
 
 ## 🗺️ Roadmap
 
-### Week 1 (Current - P0: Critical Fixes)
+### Week 1 (P0: Critical Fixes) ✅ COMPLETE
 
 - [x] Fix branch hierarchy constraints
 - [x] Create .env.example template
 - [x] Write minimal README
-- [ ] Complete theme system (dark/light mode)
-- [ ] Add error boundaries
-- [ ] Setup code formatting
+- [x] Complete theme system (dark/light mode)
+- [x] Add error boundaries
+- [x] Setup code formatting
 
-### Week 2 (P1: Essential Features)
+### Week 2 (Current - P1: Essential Features)
 
-- [ ] Deployment guide
+- [x] Deployment guide
 - [ ] API documentation
 - [ ] Security headers
 - [ ] Rate limiting
