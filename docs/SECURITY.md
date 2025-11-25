@@ -305,9 +305,173 @@ curl -I https://yourdomain.com
 
 ### Brute Force Protection
 
-**Current:** Supabase provides built-in rate limiting for authentication
+Protected by comprehensive rate limiting system (see Rate Limiting section below).
 
-**Recommended:** Implement additional rate limiting (Task 2.4)
+---
+
+## Rate Limiting
+
+Protects against abuse, brute force attacks, and DDoS attempts.
+
+### Implementation
+
+**Location:** `lib/rate-limit/` and `middleware.ts`
+
+**Algorithm:** Token bucket (sliding window)
+
+**Storage:** In-memory Map (suitable for single-server deployments)
+
+**For Multi-Server:** Consider Upstash Redis or Vercel KV
+
+### Rate Limit Configurations
+
+| Route Type                                 | Limit        | Window   | Purpose               |
+| ------------------------------------------ | ------------ | -------- | --------------------- |
+| **Authentication** (`/login`, `/register`) | 5 requests   | 1 minute | Prevent brute force   |
+| **API Routes** (`/api/*`)                  | 60 requests  | 1 minute | Moderate API usage    |
+| **File Uploads** (`/upload`)               | 10 requests  | 1 hour   | Prevent storage abuse |
+| **Public Pages** (`/`, `/public`)          | 200 requests | 1 minute | Generous for browsing |
+| **Default** (other routes)                 | 100 requests | 1 minute | General protection    |
+
+### Rate Limiting Strategy
+
+**Identifier Priority:**
+
+1. **User ID** (authenticated users) - More accurate tracking
+2. **IP Address** (anonymous users) - Fallback for unauthenticated
+
+**Headers Returned:**
+
+```
+X-RateLimit-Limit: 100          # Total requests allowed
+X-RateLimit-Remaining: 42       # Remaining requests
+X-RateLimit-Reset: 1704067200   # Unix timestamp when limit resets
+Retry-After: 45                 # Seconds until retry (429 only)
+```
+
+### Response on Limit Exceeded
+
+**Status Code:** `429 Too Many Requests`
+
+**Response Body:**
+
+```json
+{
+  "error": "Too Many Requests",
+  "message": "You have exceeded the rate limit. Please try again later.",
+  "retryAfter": 45
+}
+```
+
+### Testing Rate Limits
+
+**Manual Test:**
+
+```bash
+# Test authentication rate limit (5 requests/minute)
+for i in {1..10}; do
+  curl -X POST http://localhost:3000/login \
+    -H "Content-Type: application/json" \
+    -d '{"email":"test@example.com","password":"wrong"}' \
+    -i
+done
+
+# After 5 requests, you should see:
+# HTTP/1.1 429 Too Many Requests
+# X-RateLimit-Limit: 5
+# X-RateLimit-Remaining: 0
+# Retry-After: 45
+```
+
+### Configuration
+
+**Adjust Limits:** Edit `lib/rate-limit/config.ts`
+
+```typescript
+export const AUTH_RATE_LIMIT: RateLimitConfig = {
+  maxRequests: 10, // Increase from 5 to 10
+  windowSeconds: 60,
+  skipInDevelopment: false,
+}
+```
+
+**Skip in Development:**
+
+```typescript
+export const DEFAULT_RATE_LIMIT: RateLimitConfig = {
+  maxRequests: 100,
+  windowSeconds: 60,
+  skipInDevelopment: true, // No rate limiting in dev
+}
+```
+
+### Production Considerations
+
+**For High Traffic:**
+
+```typescript
+// Option 1: Use Upstash Redis (Vercel-friendly)
+import { Ratelimit } from '@upstash/ratelimit'
+import { Redis } from '@upstash/redis'
+
+const redis = new Redis({
+  url: process.env.UPSTASH_REDIS_REST_URL,
+  token: process.env.UPSTASH_REDIS_REST_TOKEN,
+})
+
+const ratelimit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(10, '10 s'),
+})
+
+// Option 2: Use Vercel KV
+import { kv } from '@vercel/kv'
+import { Ratelimit } from '@upstash/ratelimit'
+
+const ratelimit = new Ratelimit({
+  redis: kv,
+  limiter: Ratelimit.slidingWindow(10, '10 s'),
+})
+```
+
+**Whitelist IPs:**
+
+```typescript
+// In middleware.ts
+const WHITELISTED_IPS = ['192.168.1.1', '10.0.0.1']
+
+if (WHITELISTED_IPS.includes(clientIP)) {
+  // Skip rate limiting for whitelisted IPs
+  return await updateSession(request)
+}
+```
+
+### Monitoring
+
+**Track Rate Limit Hits:**
+
+```typescript
+// In middleware.ts, when rate limit exceeded:
+if (!rateLimitResult.allowed) {
+  // Log rate limit hit for monitoring
+  console.warn('Rate limit exceeded:', {
+    identifier,
+    path: request.nextUrl.pathname,
+    limit: rateLimitResult.limit,
+  })
+
+  // Send to monitoring service
+  // await sendToSentry({ type: 'rate_limit_exceeded', identifier })
+}
+```
+
+**Dashboard Metrics:**
+
+Monitor in production:
+
+- Total rate limit hits
+- Most rate-limited IPs/users
+- Most rate-limited endpoints
 
 ---
 

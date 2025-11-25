@@ -178,7 +178,7 @@ Access developer tools at `/admin/dev-tools` (Super Admin only):
 - [x] Deployment guide
 - [x] API documentation
 - [x] Security headers
-- [ ] Rate limiting
+- [x] Rate limiting
 - [ ] Notification system
 
 ### Week 3 (P2: Quality & Polish)
