@@ -46,18 +46,18 @@ export async function softDelete(model: any, id: string, deletedByProfileId: str
 /**
  * Create audit data for a new record
  *
- * @param profileId - ID of the profile creating the record
+ * @param profileId - ID of the profile creating the record (optional)
  * @returns Object with createdBy set
  *
  * @example
  * await prisma.user.create({
  *   data: {
  *     ...userData,
- *     ...createAuditData(currentUser.profile.id)
+ *     ...createAuditData(currentUser?.profile.id)
  *   }
  * })
  */
-export function createAuditData(profileId: string) {
+export function createAuditData(profileId?: string) {
   return {
     createdBy: profileId,
   }
@@ -66,7 +66,7 @@ export function createAuditData(profileId: string) {
 /**
  * Update audit data for an existing record
  *
- * @param profileId - ID of the profile updating the record
+ * @param profileId - ID of the profile updating the record (optional)
  * @returns Object with updatedBy set
  *
  * @example
@@ -74,11 +74,11 @@ export function createAuditData(profileId: string) {
  *   where: { id },
  *   data: {
  *     ...updateData,
- *     ...updateAuditData(currentUser.profile.id)
+ *     ...updateAuditData(currentUser?.profile.id)
  *   }
  * })
  */
-export function updateAuditData(profileId: string) {
+export function updateAuditData(profileId?: string) {
   return {
     updatedBy: profileId,
   }
