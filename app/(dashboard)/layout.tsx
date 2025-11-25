@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { redirect } from 'next/navigation'
 import { RoleType } from '@/lib/generated/prisma'
 import { ModeToggle } from '@/components/mode-toggle'
+import { NotificationBell } from '@/features/notifications/components'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser()
@@ -57,6 +58,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 <p className="font-medium">{user.profile.fullName}</p>
                 <p className="text-muted-foreground text-xs">{user.profile.branch.name}</p>
               </div>
+              <NotificationBell profileId={user.profile.id} />
               <ModeToggle />
               <form action={logout}>
                 <Button type="submit" variant="outline" size="sm">

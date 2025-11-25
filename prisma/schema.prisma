@@ -51,6 +51,20 @@ enum AuditAction {
   LOGOUT
 }
 
+enum NotificationType {
+  USER_CREATED
+  USER_UPDATED
+  USER_DELETED
+  BRANCH_CREATED
+  BRANCH_UPDATED
+  BRANCH_DELETED
+  ROLE_ASSIGNED
+  ROLE_REMOVED
+  PERMISSION_CHANGED
+  SYSTEM_ANNOUNCEMENT
+  CUSTOM
+}
+
 // ============================================
 // MODELS
 // ============================================
@@ -94,9 +108,10 @@ model Profile {
   deletedAt   DateTime?  @map("deleted_at")
 
   // Relations
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  branch    Branch     @relation(fields: [branchId], references: [id])
-  userRoles UserRole[]
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branch        Branch         @relation(fields: [branchId], references: [id])
+  userRoles     UserRole[]
+  notifications Notification[]
 
   // Audit trail relations (self-referencing)
   createdByProfile Profile?  @relation("ProfileCreatedBy", fields: [createdBy], references: [id])
@@ -128,6 +143,9 @@ model Profile {
   createdAuditLogs       AuditLog[]       @relation("AuditLogCreatedBy")
   updatedAuditLogs       AuditLog[]       @relation("AuditLogUpdatedBy")
   deletedAuditLogs       AuditLog[]       @relation("AuditLogDeletedBy")
+  createdNotifications   Notification[]   @relation("NotificationCreatedBy")
+  updatedNotifications   Notification[]   @relation("NotificationUpdatedBy")
+  deletedNotifications   Notification[]   @relation("NotificationDeletedBy")
 
   @@index([userId])
   @@index([branchId])
@@ -311,4 +329,38 @@ model AuditLog {
   @@index([createdAt])
   @@index([deletedAt])
   @@map("audit_logs")
+}
+
+// Notification model - in-app notifications
+model Notification {
+  id          String           @id @default(uuid())
+  profileId   String           @map("profile_id")
+  type        NotificationType
+  title       String
+  message     String
+  link        String?          // Optional link to related resource
+  metadata    Json?            // Additional data (resourceId, etc.)
+  isRead      Boolean          @default(false) @map("is_read")
+  readAt      DateTime?        @map("read_at")
+  createdBy   String?          @map("created_by")
+  updatedBy   String?          @map("updated_by")
+  deletedBy   String?          @map("deleted_by")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+  deletedAt   DateTime?        @map("deleted_at")
+
+  // Relations
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  // Audit trail relations
+  createdByProfile Profile? @relation("NotificationCreatedBy", fields: [createdBy], references: [id])
+  updatedByProfile Profile? @relation("NotificationUpdatedBy", fields: [updatedBy], references: [id])
+  deletedByProfile Profile? @relation("NotificationDeletedBy", fields: [deletedBy], references: [id])
+
+  @@index([profileId])
+  @@index([isRead])
+  @@index([type])
+  @@index([createdAt])
+  @@index([deletedAt])
+  @@map("notifications")
 }
