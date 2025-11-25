@@ -1,6 +1,13 @@
 import { UserStatus } from '@/lib/generated/prisma'
 import { prisma } from '@/lib/prisma'
 import { getAccessibleBranchIds } from '@/lib/rbac'
+import {
+  withoutDeleted,
+  softDelete,
+  createAuditData,
+  updateAuditData,
+} from '@/lib/utils/prisma-helpers'
+import { getCurrentUser } from '@/features/auth/utils'
 import type {
   UserListItem,
   UserDetail,
@@ -20,8 +27,8 @@ export async function getUsers(filters: UserFilters = {}): Promise<PaginatedUser
     // Get accessible branch IDs for current user
     const accessibleBranchIds = await getAccessibleBranchIds()
 
-    // Build where clause
-    const where: any = {
+    // Build where clause with soft delete filter
+    const where: any = withoutDeleted({
       profile: {
         branchId: {
           in: branchId ? [branchId] : accessibleBranchIds,
@@ -37,7 +44,7 @@ export async function getUsers(filters: UserFilters = {}): Promise<PaginatedUser
           },
         }),
       },
-    }
+    })
 
     // Add search filter
     if (search) {
@@ -121,14 +128,14 @@ export async function getUserById(userId: string): Promise<UserDetail | null> {
     const accessibleBranchIds = await getAccessibleBranchIds()
 
     const user = await prisma.user.findFirst({
-      where: {
+      where: withoutDeleted({
         id: userId,
         profile: {
           branchId: {
             in: accessibleBranchIds,
           },
         },
-      },
+      }),
       include: {
         profile: {
           include: {
@@ -205,20 +212,27 @@ export async function createUser(
       throw new Error('Invalid role IDs')
     }
 
+    // Get current user for audit trail
+    const currentUser = await getCurrentUser()
+    const profileId = currentUser?.profile.id
+
     // Create user with profile and roles
     const user = await prisma.user.create({
       data: {
         id: supabaseUserId,
         email,
+        ...createAuditData(profileId),
         profile: {
           create: {
             fullName,
             phone: phone || null,
             branchId,
             status: status || UserStatus.ACTIVE,
+            ...createAuditData(profileId),
             userRoles: {
               create: roleIds.map(roleId => ({
                 roleId,
+                ...createAuditData(profileId),
               })),
             },
           },
@@ -312,11 +326,16 @@ export async function updateUser(userId: string, data: UpdateUserInput): Promise
       }
     }
 
+    // Get current user for audit trail
+    const currentUser = await getCurrentUser()
+    const profileId = currentUser?.profile.id
+
     // Update user
     const user = await prisma.user.update({
       where: { id: userId },
       data: {
         ...(email && { email }),
+        ...updateAuditData(profileId),
         profile: {
           update: {
             ...(fullName && { fullName }),
@@ -324,6 +343,7 @@ export async function updateUser(userId: string, data: UpdateUserInput): Promise
             ...(branchId && { branchId }),
             ...(status && { status }),
             ...(avatar !== undefined && { avatar }),
+            ...updateAuditData(profileId),
           },
         },
       },
@@ -360,20 +380,27 @@ export async function updateUser(userId: string, data: UpdateUserInput): Promise
 
     // Update roles if provided
     if (roleIds && existingUser.profile) {
-      // Delete existing roles
-      await prisma.userRole.deleteMany({
+      // Soft delete existing roles (set deletedAt instead of hard delete)
+      await prisma.userRole.updateMany({
         where: {
           profileId: existingUser.profile.id,
         },
+        data: {
+          deletedAt: new Date(),
+          deletedBy: profileId,
+        },
       })
 
-      // Create new roles
-      await prisma.userRole.createMany({
-        data: roleIds.map(roleId => ({
-          profileId: existingUser.profile!.id,
-          roleId,
-        })),
-      })
+      // Create new roles with audit trail
+      for (const roleId of roleIds) {
+        await prisma.userRole.create({
+          data: {
+            profileId: existingUser.profile.id,
+            roleId,
+            ...createAuditData(profileId),
+          },
+        })
+      }
     }
 
     // Fetch updated user with roles
@@ -393,7 +420,7 @@ export async function updateUser(userId: string, data: UpdateUserInput): Promise
 }
 
 /**
- * Delete user
+ * Delete user (soft delete)
  */
 export async function deleteUser(userId: string): Promise<void> {
   try {
@@ -403,10 +430,14 @@ export async function deleteUser(userId: string): Promise<void> {
       throw new Error('User not found')
     }
 
-    // Delete user (cascade will handle profile and roles)
-    await prisma.user.delete({
-      where: { id: userId },
-    })
+    // Get current user for audit trail
+    const currentUser = await getCurrentUser()
+    if (!currentUser?.profile.id) {
+      throw new Error('Unauthorized: No current user')
+    }
+
+    // Soft delete user
+    await softDelete(prisma.user, userId, currentUser.profile.id)
   } catch (error) {
     console.error('Error deleting user:', error)
     if (error instanceof Error) {
@@ -422,11 +453,11 @@ export async function deleteUser(userId: string): Promise<void> {
 export async function getUsersCountByBranch(branchId: string): Promise<number> {
   try {
     const count = await prisma.user.count({
-      where: {
+      where: withoutDeleted({
         profile: {
           branchId,
         },
-      },
+      }),
     })
 
     return count
@@ -444,7 +475,7 @@ export async function getUsersByRole(roleId: string): Promise<UserListItem[]> {
     const accessibleBranchIds = await getAccessibleBranchIds()
 
     const users = await prisma.user.findMany({
-      where: {
+      where: withoutDeleted({
         profile: {
           branchId: {
             in: accessibleBranchIds,
@@ -455,7 +486,7 @@ export async function getUsersByRole(roleId: string): Promise<UserListItem[]> {
             },
           },
         },
-      },
+      }),
       include: {
         profile: {
           include: {
