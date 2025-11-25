@@ -6,6 +6,7 @@ import { getCurrentUser } from '@/features/auth/utils'
 import { RoleType } from '@/lib/generated/prisma'
 import { hashPassword } from '@/lib/utils/password'
 import { logCreate, logUpdate, logDelete } from '@/features/audit/services'
+import { createAuditData, softDelete } from '@/lib/utils/prisma-helpers'
 
 // Check if user is Super Admin
 async function checkSuperAdmin() {
@@ -60,7 +61,8 @@ export async function getRolePermissionsAction() {
  * Update role permissions
  */
 export async function updateRolePermissionsAction(roles: any[]) {
-  await checkSuperAdmin()
+  const currentUser = await checkSuperAdmin()
+  const profileId = currentUser.profile.id
 
   const changesLog: any[] = []
 
@@ -98,25 +100,30 @@ export async function updateRolePermissionsAction(roles: any[]) {
       })
     }
 
-    // Add new permissions
+    // Add new permissions with audit trail
     for (const permId of newPermIds) {
       if (!currentPermIds.has(permId)) {
         await prisma.rolePermission.create({
           data: {
             roleId: role.roleId,
             permissionId: permId,
+            ...createAuditData(profileId),
           },
         })
       }
     }
 
-    // Remove revoked permissions
+    // Soft delete revoked permissions
     for (const permId of currentPermIds) {
       if (!newPermIds.has(permId)) {
-        await prisma.rolePermission.deleteMany({
+        await prisma.rolePermission.updateMany({
           where: {
             roleId: role.roleId,
             permissionId: permId,
+          },
+          data: {
+            deletedAt: new Date(),
+            deletedBy: profileId,
           },
         })
       }
@@ -169,7 +176,8 @@ export async function checkSampleDataDeployedAction() {
  * Seed sample test data
  */
 export async function seedSampleDataAction() {
-  await checkSuperAdmin()
+  const currentUser = await checkSuperAdmin()
+  const profileId = currentUser.profile.id
 
   // Check if sample data already exists
   const sampleCheck = await checkSampleDataDeployedAction()
@@ -182,7 +190,7 @@ export async function seedSampleDataAction() {
 
   const supabase = createAdminClient()
 
-  // Create branches
+  // Create branches with audit trail
   const mlgBranch = await prisma.branch.create({
     data: {
       name: 'Malang Branch',
@@ -192,6 +200,7 @@ export async function seedSampleDataAction() {
       address: 'Jl. Raya Malang No. 123',
       phone: '0341-123456',
       email: 'mlg@test.com',
+      ...createAuditData(profileId),
     },
   })
 
@@ -204,6 +213,7 @@ export async function seedSampleDataAction() {
       address: 'Jl. Malioboro No. 456',
       phone: '0274-654321',
       email: 'jog@test.com',
+      ...createAuditData(profileId),
     },
   })
 
@@ -216,6 +226,7 @@ export async function seedSampleDataAction() {
       address: 'Jl. Solo No. 789',
       phone: '0274-999888',
       email: 'sjog@test.com',
+      ...createAuditData(profileId),
     },
   })
 
@@ -240,13 +251,16 @@ export async function seedSampleDataAction() {
         data: {
           id: authUser.user.id,
           email,
+          ...createAuditData(profileId),
           profile: {
             create: {
               fullName,
               branchId,
+              ...createAuditData(profileId),
               userRoles: {
                 create: {
                   roleId,
+                  ...createAuditData(profileId),
                 },
               },
             },
@@ -291,6 +305,8 @@ export async function seedSampleDataAction() {
 
 /**
  * Reset database to clean state
+ * Note: Uses hard delete (not soft delete) for complete cleanup
+ * This is an administrative function for removing test data
  */
 export async function resetDatabaseAction() {
   await checkSuperAdmin()
