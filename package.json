@@ -7,6 +7,8 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,md,mdx,css}\"",
+    "format:check": "prettier --check \"**/*.{js,jsx,ts,tsx,json,md,mdx,css}\"",
     "db:seed": "tsx prisma/seed.ts",
     "workflow": "tsx scripts/workflow.ts",
     "test": "playwright test",
