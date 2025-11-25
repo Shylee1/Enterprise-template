@@ -145,6 +145,7 @@ Access developer tools at `/admin/dev-tools` (Super Admin only):
 
 - [Architecture Documentation](docs/ARCHITECTURE.md) - System design and patterns
 - [API Reference](docs/API.md) - Complete API documentation for all server actions and services
+- [Security Guide](docs/SECURITY.md) - Security headers, authentication, RBAC, and best practices
 - [Deployment Guide](docs/DEPLOYMENT.md) - Production deployment to Vercel and Supabase
 - [Code Style Guide](docs/CODE_STYLE.md) - Code formatting and conventions
 - [Audit Trail Guide](docs/AUDIT_TRAIL_IMPLEMENTATION_GUIDE.md) - Audit logging implementation
@@ -176,7 +177,7 @@ Access developer tools at `/admin/dev-tools` (Super Admin only):
 
 - [x] Deployment guide
 - [x] API documentation
-- [ ] Security headers
+- [x] Security headers
 - [ ] Rate limiting
 - [ ] Notification system
 
