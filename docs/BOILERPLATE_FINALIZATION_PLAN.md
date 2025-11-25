@@ -724,7 +724,7 @@ files:
   - features/branches/actions/update-branch.ts (Modify - Improve error messages)
   - scripts/fix-duplicate-hq.ts (Create - Cleanup script)
   - docs/ARCHITECTURE.md (Create - Document architecture)
-  - docs/workflow.md (Update - Add completed task)
+  - docs/BOILERPLATE_FINALIZATION_PLAN.md (Update - Add completed task)
 
 commit_strategy:
   - fix: add database constraints for single HQ enforcement
