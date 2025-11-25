@@ -17,6 +17,9 @@ export default function Error({
     if (process.env.NODE_ENV === 'development') {
       console.error('Dashboard error:', error)
     }
+
+    // TODO: Send error to error tracking service (e.g., Sentry)
+    // Example: Sentry.captureException(error)
   }, [error])
 
   return (

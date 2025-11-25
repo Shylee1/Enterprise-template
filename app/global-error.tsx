@@ -9,6 +9,9 @@ export default function GlobalError({
   error: Error & { digest?: string }
   reset: () => void
 }) {
+  // TODO: Send error to error tracking service (e.g., Sentry)
+  // Example: Sentry.captureException(error)
+
   return (
     <html>
       <body>
