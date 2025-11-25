@@ -1,36 +1,210 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🏢 Branch Management Boilerplate
 
-## Getting Started
+> **⚠️ Development Status:** This project is under active development. Full documentation and features coming soon.
 
-First, run the development server:
+A production-ready Next.js boilerplate for building multi-branch SaaS applications with comprehensive RBAC, audit logging, and real-time collaboration features.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## ✨ Features
+
+- 🔐 **Authentication & Authorization** - Supabase Auth with Row-Level Security
+- 👥 **Role-Based Access Control (RBAC)** - 6 role levels with 96 granular permissions
+- 🌳 **Branch Hierarchy Management** - Organizational structure with HQ → Branch → Sub-Branch
+- 📊 **Audit Logging** - Complete audit trail for all CRUD operations
+- 🔄 **Real-time Updates** - Live data synchronization across users (Supabase Realtime)
+- 📁 **File Upload** - Avatar and logo uploads with Supabase Storage
+- 🧪 **E2E Testing** - Automated tests with Playwright
+- 🎨 **Modern UI** - Built with Next.js 16, TypeScript, Tailwind CSS, and shadcn/ui
+- 🛠️ **Developer Tools** - Permission matrix, sample data seeding, database reset
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- Node.js 18+ and npm/pnpm
+- PostgreSQL database (or Supabase project)
+- Supabase CLI (for local development)
+
+### Installation
+
+1. **Clone the repository**
+
+   ```bash
+   git clone https://github.com/aguswirajati/nextjs_repairshop.git
+   cd nextjs_repairshop
+   ```
+
+2. **Install dependencies**
+
+   ```bash
+   npm install
+   # or
+   pnpm install
+   ```
+
+3. **Setup environment variables**
+
+   ```bash
+   # Copy the environment template
+   cp .env.example .env
+
+   # Edit .env and fill in your Supabase credentials
+   # See .env.example for detailed instructions
+   ```
+
+4. **Setup database**
+
+   ```bash
+   # Generate Prisma client
+   npx prisma generate
+
+   # Run migrations
+   npx prisma migrate dev
+
+   # Seed initial data (creates Super Admin user)
+   npx prisma db seed
+   ```
+
+5. **Run development server**
+
+   ```bash
+   npm run dev
+   ```
+
+   Open [http://localhost:3000](http://localhost:3000) and login with:
+   - **Email:** `admin@repairshop.com`
+   - **Password:** `Admin123!`
+
+## 📁 Project Structure
+
+```
+├── app/                    # Next.js App Router
+├── features/               # Feature modules (users, branches, auth, etc.)
+├── lib/                    # Shared utilities, configs, and helpers
+├── components/             # Reusable UI components
+├── prisma/                 # Database schema and migrations
+├── tests/                  # E2E tests (Playwright)
+└── docs/                   # Documentation
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🏗️ Architecture
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+This project follows a modular architecture with:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Server Components** (default) for static content
+- **Server Actions** for mutations and data fetching
+- **Service Layer** for business logic and database operations
+- **Soft Delete Pattern** for all data (audit trail preservation)
+- **Branch-Scoped Data** (single headquarters, not multi-tenant)
 
-## Learn More
+👉 **For detailed architecture documentation, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**
 
-To learn more about Next.js, take a look at the following resources:
+## 🧪 Testing
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+# Run all E2E tests
+npm test
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Run tests in UI mode
+npm run test:ui
 
-## Deploy on Vercel
+# Run tests in headed mode (watch browser)
+npm run test:headed
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# Debug tests
+npm run test:debug
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🛠️ Development
+
+```bash
+# Run development server
+npm run dev
+
+# Build for production
+npm run build
+
+# Start production server
+npm start
+
+# Run database migrations
+npx prisma migrate dev
+
+# Open Prisma Studio (database GUI)
+npx prisma studio
+```
+
+## 🔧 Admin Dev Tools
+
+Access developer tools at `/admin/dev-tools` (Super Admin only):
+
+- **Permission Matrix** - Configure RBAC permissions
+- **Sample Data Seeding** - Generate test users and branches
+- **Database Reset** - Clean database (preserves Super Admin)
+
+## 📚 Documentation
+
+- [Architecture Documentation](docs/ARCHITECTURE.md) - System design and patterns
+- [Workflow](docs/workflow.md) - Development progress and tasks
+- [Audit Trail Guide](docs/AUDIT_TRAIL_IMPLEMENTATION_GUIDE.md) - Audit logging implementation
+
+> **Note:** Comprehensive documentation including API reference, deployment guide, and contribution guidelines will be added in Week 4 of development.
+
+## 🛡️ Security
+
+- Password hashing with bcrypt (via Supabase Auth)
+- Row-Level Security (RLS) at database level
+- RBAC enforced on all routes and actions
+- Soft delete pattern (data preservation)
+- Audit trail for all operations
+- Input validation with Zod
+
+## 🗺️ Roadmap
+
+### Week 1 (Current - P0: Critical Fixes)
+
+- [x] Fix branch hierarchy constraints
+- [x] Create .env.example template
+- [x] Write minimal README
+- [ ] Complete theme system (dark/light mode)
+- [ ] Add error boundaries
+- [ ] Setup code formatting
+
+### Week 2 (P1: Essential Features)
+
+- [ ] Deployment guide
+- [ ] API documentation
+- [ ] Security headers
+- [ ] Rate limiting
+- [ ] Notification system
+
+### Week 3 (P2: Quality & Polish)
+
+- [ ] Unit tests
+- [ ] Performance monitoring
+- [ ] Email integration
+- [ ] VS Code workspace config
+
+### Week 4 (Documentation & Launch)
+
+- [ ] Comprehensive README
+- [ ] Architecture diagrams
+- [ ] Final QA and testing
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+## 🤝 Contributing
+
+Contributions are welcome! Please read the contributing guidelines (coming soon) before submitting PRs.
+
+## 👥 Authors
+
+- **Agus Wirajati** - [@aguswirajati](https://github.com/aguswirajati)
+- **Claude Code** - AI pair programmer
+
+---
+
+**Built with:** Next.js 16 • TypeScript • Prisma • Supabase • Tailwind CSS • shadcn/ui
+
+**Star this repo** if you find it useful! ⭐
