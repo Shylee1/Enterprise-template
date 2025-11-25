@@ -107,7 +107,7 @@ async function seedPermissions() {
   console.log(`✅ ${permissions.length} permissions seeded successfully`)
 }
 
-async function seedRolePermissions() {
+async function seedRolePermissions(createdByProfileId?: string) {
   console.log('🔗 Assigning permissions to roles...')
 
   // Get all roles and permissions
@@ -138,6 +138,7 @@ async function seedRolePermissions() {
         create: {
           roleId: superAdmin.id,
           permissionId: permission.id,
+          createdBy: createdByProfileId,
         },
       })
     }
@@ -164,6 +165,7 @@ async function seedRolePermissions() {
         create: {
           roleId: regionalManager.id,
           permissionId: permission.id,
+          createdBy: createdByProfileId,
         },
       })
     }
@@ -190,6 +192,7 @@ async function seedRolePermissions() {
         create: {
           roleId: branchManager.id,
           permissionId: permission.id,
+          createdBy: createdByProfileId,
         },
       })
     }
@@ -216,6 +219,7 @@ async function seedRolePermissions() {
         create: {
           roleId: adminStaff.id,
           permissionId: permission.id,
+          createdBy: createdByProfileId,
         },
       })
     }
@@ -242,6 +246,7 @@ async function seedRolePermissions() {
         create: {
           roleId: technician.id,
           permissionId: permission.id,
+          createdBy: createdByProfileId,
         },
       })
     }
@@ -269,6 +274,7 @@ async function seedRolePermissions() {
         create: {
           roleId: user.id,
           permissionId: permission.id,
+          createdBy: createdByProfileId,
         },
       })
     }
@@ -387,6 +393,7 @@ async function seedSuperAdmin() {
     create: {
       profileId: profile.id,
       roleId: superAdminRole.id,
+      createdBy: profile.id, // Super Admin creates their own role assignment
     },
   })
 
@@ -394,23 +401,64 @@ async function seedSuperAdmin() {
   console.log('📧 Email:', ADMIN_EMAIL)
   console.log('🔑 Password:', ADMIN_PASSWORD)
   console.log('⚠️  Please change this password after first login!')
+
+  return profile // Return profile for use in subsequent seeding
 }
 
 async function main() {
   console.log('🌱 Starting database seeding...\n')
 
   try {
+    // Step 1: Create HQ branch (no createdBy yet as no users exist)
     await seedBranches()
+
+    // Step 2: Create roles (no createdBy yet)
     await seedRoles()
+
+    // Step 3: Create permissions (no createdBy yet)
     await seedPermissions()
-    await seedRolePermissions()
-    await seedSuperAdmin()
+
+    // Step 4: Create Super Admin user FIRST
+    const superAdminProfile = await seedSuperAdmin()
+
+    // Step 5: Now assign role permissions WITH createdBy
+    await seedRolePermissions(superAdminProfile.id)
+
+    // Step 6: Update initial records with createdBy (optional but recommended)
+    await updateInitialRecordsWithCreatedBy(superAdminProfile.id)
 
     console.log('\n✨ Database seeding completed successfully!')
+    console.log('✅ All records now have audit trail information')
   } catch (error) {
     console.error('❌ Error seeding database:', error)
     throw error
   }
+}
+
+/**
+ * Update initial seeded records (branches, roles, permissions) with createdBy
+ * This makes the audit trail complete from the start
+ */
+async function updateInitialRecordsWithCreatedBy(superAdminProfileId: string) {
+  console.log('🔄 Updating initial records with audit trail...')
+
+  // Update HQ branch
+  await prisma.branch.updateMany({
+    where: { code: 'HQ' },
+    data: { createdBy: superAdminProfileId },
+  })
+
+  // Update all roles
+  await prisma.role.updateMany({
+    data: { createdBy: superAdminProfileId },
+  })
+
+  // Update all permissions
+  await prisma.permission.updateMany({
+    data: { createdBy: superAdminProfileId },
+  })
+
+  console.log('✅ Initial records updated with createdBy')
 }
 
 main()
