@@ -1,6 +1,13 @@
 import { BranchType } from '@/lib/generated/prisma'
 import { prisma } from '@/lib/prisma'
 import { getAccessibleBranchIds } from '@/lib/rbac'
+import {
+  withoutDeleted,
+  softDelete,
+  createAuditData,
+  updateAuditData,
+} from '@/lib/utils/prisma-helpers'
+import { getCurrentUser } from '@/features/auth/utils'
 import type {
   BranchListItem,
   BranchDetail,
@@ -20,15 +27,15 @@ export async function getBranches(filters: BranchFilters = {}): Promise<BranchLi
     // Get accessible branch IDs for current user
     const accessibleBranchIds = await getAccessibleBranchIds()
 
-    // Build where clause
-    const where: any = {
+    // Build where clause with soft delete filter
+    const where: any = withoutDeleted({
       id: {
         in: accessibleBranchIds,
       },
       ...(type && { type }),
       ...(isActive !== undefined && { isActive }),
       ...(parentId !== undefined && { parentId }),
-    }
+    })
 
     // Add search filter
     if (search) {
@@ -79,13 +86,13 @@ export async function getBranchesHierarchy(): Promise<BranchHierarchyItem[]> {
     // Get accessible branch IDs for current user
     const accessibleBranchIds = await getAccessibleBranchIds()
 
-    // Get all accessible branches
+    // Get all accessible branches (filter soft-deleted)
     const branches = await prisma.branch.findMany({
-      where: {
+      where: withoutDeleted({
         id: {
           in: accessibleBranchIds,
         },
-      },
+      }),
       include: {
         _count: {
           select: {
@@ -248,6 +255,10 @@ export async function createBranch(data: CreateBranchInput): Promise<BranchDetai
       }
     }
 
+    // Get current user for audit trail
+    const currentUser = await getCurrentUser()
+    const profileId = currentUser?.profile.id
+
     // Create branch
     const branch = await prisma.branch.create({
       data: {
@@ -259,6 +270,7 @@ export async function createBranch(data: CreateBranchInput): Promise<BranchDetai
         phone: phone || null,
         email: email || null,
         isActive: isActive !== undefined ? isActive : true,
+        ...createAuditData(profileId),
       },
       include: {
         parent: {
@@ -377,6 +389,10 @@ export async function updateBranch(
       }
     }
 
+    // Get current user for audit trail
+    const currentUser = await getCurrentUser()
+    const profileId = currentUser?.profile.id
+
     // Update branch
     const branch = await prisma.branch.update({
       where: { id: branchId },
@@ -389,6 +405,7 @@ export async function updateBranch(
         ...(phone !== undefined && { phone }),
         ...(email !== undefined && { email }),
         ...(isActive !== undefined && { isActive }),
+        ...updateAuditData(profileId),
       },
       include: {
         parent: {
@@ -428,7 +445,7 @@ export async function updateBranch(
 }
 
 /**
- * Delete branch
+ * Delete branch (soft delete)
  */
 export async function deleteBranch(branchId: string): Promise<void> {
   try {
@@ -438,22 +455,26 @@ export async function deleteBranch(branchId: string): Promise<void> {
       throw new Error('Branch not found')
     }
 
-    // Check if branch has children
+    // Check if branch has active children
     if (existingBranch.children.length > 0) {
       throw new Error(
         'Cannot delete branch with child branches. Delete or reassign children first.'
       )
     }
 
-    // Check if branch has users
+    // Check if branch has active users
     if (existingBranch.profiles.length > 0) {
       throw new Error('Cannot delete branch with users. Reassign users first.')
     }
 
-    // Delete branch
-    await prisma.branch.delete({
-      where: { id: branchId },
-    })
+    // Get current user for audit trail
+    const currentUser = await getCurrentUser()
+    if (!currentUser?.profile.id) {
+      throw new Error('Unauthorized: No current user')
+    }
+
+    // Soft delete branch
+    await softDelete(prisma.branch, branchId, currentUser.profile.id)
   } catch (error) {
     console.error('Error deleting branch:', error)
     if (error instanceof Error) {
@@ -471,12 +492,12 @@ export async function getBranchCountByType(type: BranchType): Promise<number> {
     const accessibleBranchIds = await getAccessibleBranchIds()
 
     const count = await prisma.branch.count({
-      where: {
+      where: withoutDeleted({
         id: {
           in: accessibleBranchIds,
         },
         type,
-      },
+      }),
     })
 
     return count
@@ -494,12 +515,12 @@ export async function getChildBranches(parentId: string): Promise<BranchListItem
     const accessibleBranchIds = await getAccessibleBranchIds()
 
     const branches = await prisma.branch.findMany({
-      where: {
+      where: withoutDeleted({
         id: {
           in: accessibleBranchIds,
         },
         parentId,
-      },
+      }),
       include: {
         _count: {
           select: {
