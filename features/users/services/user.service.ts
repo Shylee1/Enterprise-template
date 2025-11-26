@@ -8,7 +8,7 @@ import {
   updateAuditData,
 } from '@/lib/utils/prisma-helpers'
 import { getCurrentUser } from '@/features/auth/utils'
-import { sendWelcomeEmail } from '@/lib/email'
+import { sendWelcomeEmail, sendRoleChangedEmail, sendAccountStatusChangedEmail } from '@/lib/email'
 import type {
   UserListItem,
   UserDetail,
@@ -420,6 +420,40 @@ export async function updateUser(userId: string, data: UpdateUserInput): Promise
     const updatedUser = await getUserById(userId)
     if (!updatedUser) {
       throw new Error('Failed to fetch updated user')
+    }
+
+    // Send email notifications (non-blocking)
+    if (updatedUser.profile) {
+      // Send role changed email if roles were updated
+      if (roleIds && existingUser.profile) {
+        const oldRoles = existingUser.profile.userRoles.map(ur => ur.role.name)
+        const newRoles = updatedUser.profile.userRoles.map(ur => ur.role.name)
+
+        // Only send if roles actually changed
+        if (JSON.stringify(oldRoles.sort()) !== JSON.stringify(newRoles.sort())) {
+          sendRoleChangedEmail({
+            to: updatedUser.email,
+            userName: updatedUser.profile.fullName,
+            oldRoles,
+            newRoles,
+            changedBy: currentUser?.profile.fullName || 'Administrator',
+          }).catch(error => {
+            console.error('Failed to send role changed email:', error)
+          })
+        }
+      }
+
+      // Send status changed email if status was updated
+      if (status && existingUser.profile && status !== existingUser.profile.status) {
+        sendAccountStatusChangedEmail({
+          to: updatedUser.email,
+          userName: updatedUser.profile.fullName,
+          newStatus: status,
+          changedBy: currentUser?.profile.fullName || 'Administrator',
+        }).catch(error => {
+          console.error('Failed to send account status changed email:', error)
+        })
+      }
     }
 
     return updatedUser

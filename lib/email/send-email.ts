@@ -2,6 +2,8 @@ import { render } from '@react-email/render'
 import { resend, EMAIL_CONFIG } from './config'
 import { WelcomeEmail } from './templates/welcome-email'
 import { PasswordResetEmail } from './templates/password-reset-email'
+import { RoleChangedEmail } from './templates/role-changed-email'
+import { AccountStatusChangedEmail } from './templates/account-status-changed-email'
 
 export interface SendEmailResult {
   success: boolean
@@ -158,6 +160,126 @@ export async function sendTestEmail(to: string): Promise<SendEmailResult> {
       messageId: data?.id,
     }
   } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
+    }
+  }
+}
+
+/**
+ * Send role changed notification email
+ */
+export async function sendRoleChangedEmail(params: {
+  to: string
+  userName: string
+  oldRoles: string[]
+  newRoles: string[]
+  changedBy: string
+}): Promise<SendEmailResult> {
+  try {
+    if (!resend) {
+      console.warn('Email service not configured, skipping role changed email')
+      return {
+        success: false,
+        error: 'Email service not configured',
+      }
+    }
+
+    const html = await render(
+      RoleChangedEmail({
+        userName: params.userName,
+        oldRoles: params.oldRoles,
+        newRoles: params.newRoles,
+        changedBy: params.changedBy,
+      })
+    )
+
+    const { data, error } = await resend.emails.send({
+      from: EMAIL_CONFIG.from,
+      to: params.to,
+      subject: 'Your Role Assignments Have Been Updated - RepairShop',
+      html,
+      ...(EMAIL_CONFIG.replyTo && { replyTo: EMAIL_CONFIG.replyTo }),
+    })
+
+    if (error) {
+      console.error('Error sending role changed email:', error)
+      return {
+        success: false,
+        error: error.message,
+      }
+    }
+
+    return {
+      success: true,
+      messageId: data?.id,
+    }
+  } catch (error) {
+    console.error('Error sending role changed email:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
+    }
+  }
+}
+
+/**
+ * Send account status changed notification email
+ */
+export async function sendAccountStatusChangedEmail(params: {
+  to: string
+  userName: string
+  newStatus: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED'
+  changedBy: string
+  reason?: string
+}): Promise<SendEmailResult> {
+  try {
+    if (!resend) {
+      console.warn('Email service not configured, skipping account status changed email')
+      return {
+        success: false,
+        error: 'Email service not configured',
+      }
+    }
+
+    const statusText = {
+      ACTIVE: 'Activated',
+      INACTIVE: 'Deactivated',
+      SUSPENDED: 'Suspended',
+    }
+
+    const html = await render(
+      AccountStatusChangedEmail({
+        userName: params.userName,
+        newStatus: params.newStatus,
+        changedBy: params.changedBy,
+        reason: params.reason,
+      })
+    )
+
+    const { data, error } = await resend.emails.send({
+      from: EMAIL_CONFIG.from,
+      to: params.to,
+      subject: `Your Account Has Been ${statusText[params.newStatus]} - RepairShop`,
+      html,
+      ...(EMAIL_CONFIG.replyTo && { replyTo: EMAIL_CONFIG.replyTo }),
+    })
+
+    if (error) {
+      console.error('Error sending account status changed email:', error)
+      return {
+        success: false,
+        error: error.message,
+      }
+    }
+
+    return {
+      success: true,
+      messageId: data?.id,
+    }
+  } catch (error) {
+    console.error('Error sending account status changed email:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Unknown error',
