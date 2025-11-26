@@ -560,7 +560,7 @@ Before going live, verify:
 
 If you encounter issues not covered here:
 
-1. Check [GitHub Issues](https://github.com/aguswirajati/nextjs_repairshop/issues)
+1. Check [GitHub Issues](https://github.com/aguswirajati/nextjs-multi-branch-boilerplate/issues)
 2. Review [Vercel Deployment Logs](https://vercel.com/docs/observability/runtime-logs)
 3. Check [Supabase Logs](https://supabase.com/docs/guides/platform/logs)
 4. Contact project maintainers

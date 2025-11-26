@@ -643,7 +643,7 @@ estimated_time: 3-4 hours
 actual_time: 3 hours
 completed_date: 2025-11-25
 dependencies: [Task 6]
-github_issue: https://github.com/aguswirajati/nextjs_repairshop/issues/30
+github_issue: https://github.com/aguswirajati/nextjs-multi-branch-boilerplate/issues/30
 
 description: |
 Fixed implementation gaps in branch hierarchy system and established

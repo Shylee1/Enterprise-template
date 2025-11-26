@@ -1,6 +1,32 @@
 {
-  "name": "nextjs_repairshop",
-  "version": "0.1.0",
+  "name": "nextjs-multi-branch-boilerplate",
+  "version": "1.0.0",
+  "description": "Production-ready Next.js 16 boilerplate for multi-branch SaaS. Enterprise RBAC, audit logging, real-time updates, and hierarchical organization management.",
+  "author": "@aguswirajati",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aguswirajati/nextjs-multi-branch-boilerplate.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aguswirajati/nextjs-multi-branch-boilerplate/issues"
+  },
+  "homepage": "https://github.com/aguswirajati/nextjs-multi-branch-boilerplate#readme",
+  "keywords": [
+    "nextjs",
+    "nextjs16",
+    "react",
+    "react19",
+    "typescript",
+    "boilerplate",
+    "saas",
+    "rbac",
+    "authorization",
+    "multi-branch",
+    "supabase",
+    "prisma",
+    "tailwindcss"
+  ],
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",

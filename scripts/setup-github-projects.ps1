@@ -262,11 +262,11 @@ Write-Host ""
 Write-Host "✅ All issues created!" -ForegroundColor Green
 Write-Host ""
 Write-Host "📊 Next steps:" -ForegroundColor Cyan
-Write-Host "1. Go to: https://github.com/aguswirajati/nextjs_repairshop/projects" -ForegroundColor White
+Write-Host "1. Go to: https://github.com/aguswirajati/nextjs-multi-branch-boilerplate/projects" -ForegroundColor White
 Write-Host "2. Click 'New project'" -ForegroundColor White
 Write-Host "3. Choose 'Board' template" -ForegroundColor White
 Write-Host "4. Name it 'Development Roadmap'" -ForegroundColor White
 Write-Host "5. Add all issues to the project board" -ForegroundColor White
 Write-Host ""
-Write-Host "View all issues: https://github.com/aguswirajati/nextjs_repairshop/issues" -ForegroundColor Yellow
+Write-Host "View all issues: https://github.com/aguswirajati/nextjs-multi-branch-boilerplate/issues" -ForegroundColor Yellow
 Write-Host ""
