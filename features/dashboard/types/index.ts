@@ -1,3 +1,5 @@
+import { AuditAction } from '@/lib/generated/prisma'
+
 export interface DashboardStats {
   totalUsers: number
   activeUsers: number
@@ -14,4 +16,13 @@ export interface StatCard {
     value: number
     isPositive: boolean
   }
+}
+
+export interface RecentActivity {
+  id: string
+  action: AuditAction
+  resource: string
+  resourceId: string
+  userName: string
+  createdAt: Date
 }

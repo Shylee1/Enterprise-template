@@ -1,6 +1,6 @@
 import { getCurrentUser } from '@/features/auth/utils'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { DashboardStats } from '@/features/dashboard'
+import { DashboardStats, RecentActivity } from '@/features/dashboard'
 
 export default async function DashboardPage() {
   const user = await getCurrentUser()
@@ -15,7 +15,7 @@ export default async function DashboardPage() {
       {/* Quick Stats */}
       <DashboardStats />
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Your Profile</CardTitle>
@@ -41,15 +41,8 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
-            <CardDescription>Latest updates</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground text-sm">Activity log coming soon...</p>
-          </CardContent>
-        </Card>
+        {/* Recent Activity */}
+        <RecentActivity />
       </div>
     </div>
   )

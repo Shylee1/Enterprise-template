@@ -185,7 +185,7 @@ Access developer tools at `/admin/dev-tools` (Super Admin only):
 ### Week 3 (P2: Quality & Polish)
 
 - [x] Dashboard Quick Stats (optional)
-- [ ] Dashboard Recent Activity (optional)
+- [x] Dashboard Recent Activity (optional)
 - [ ] Notification System Polish
 - [ ] Email Integration Phase 2 (Notification digests)
 - [ ] Unit tests for critical paths
