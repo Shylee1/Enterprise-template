@@ -188,7 +188,7 @@ Access developer tools at `/admin/dev-tools` (Super Admin only):
 - [x] Dashboard Recent Activity (optional)
 - [x] Notification System Polish
 - [ ] Email Integration Phase 2 (Notification digests)
-- [ ] Unit tests for critical paths
+- [x] Unit tests for critical paths
 - [x] VS Code workspace config
 
 ### Week 4 (Documentation & Launch)
