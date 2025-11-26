@@ -13,6 +13,7 @@ interface NotificationItemProps {
   notification: NotificationListItem
   onMarkAsRead: (id: string) => void
   onDelete: (id: string) => void
+  isSelected?: boolean
 }
 
 // Notification type colors
@@ -45,7 +46,12 @@ const typeLabels: Record<NotificationType, string> = {
   [NotificationType.CUSTOM]: 'Notification',
 }
 
-export function NotificationItem({ notification, onMarkAsRead, onDelete }: NotificationItemProps) {
+export function NotificationItem({
+  notification,
+  onMarkAsRead,
+  onDelete,
+  isSelected = false,
+}: NotificationItemProps) {
   const handleClick = () => {
     if (!notification.isRead) {
       onMarkAsRead(notification.id)
@@ -55,8 +61,9 @@ export function NotificationItem({ notification, onMarkAsRead, onDelete }: Notif
   const content = (
     <div
       className={cn(
-        'hover:bg-muted/50 relative flex gap-3 rounded-lg border p-4 transition-colors',
-        !notification.isRead && 'bg-muted/30 border-primary/20'
+        'hover:bg-muted/50 relative flex cursor-pointer gap-3 rounded-lg border p-4 transition-all',
+        !notification.isRead && 'bg-muted/30 border-primary/20',
+        isSelected && 'ring-primary ring-2 ring-offset-2'
       )}
       onClick={handleClick}
     >

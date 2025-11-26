@@ -15,17 +15,23 @@ import {
 } from '../actions'
 import type { NotificationListItem } from '../types'
 import { toast } from 'sonner'
-import { Loader2 } from 'lucide-react'
+import { Loader2, Bell } from 'lucide-react'
 
 interface NotificationListProps {
   initialNotifications?: NotificationListItem[]
   onUpdate?: () => void
+  onClose?: () => void
 }
 
-export function NotificationList({ initialNotifications = [], onUpdate }: NotificationListProps) {
+export function NotificationList({
+  initialNotifications = [],
+  onUpdate,
+  onClose,
+}: NotificationListProps) {
   const [notifications, setNotifications] = useState<NotificationListItem[]>(initialNotifications)
   const [isLoading, setIsLoading] = useState(false)
   const [filter, setFilter] = useState<'all' | 'unread'>('all')
+  const [selectedIndex, setSelectedIndex] = useState(-1)
 
   useEffect(() => {
     loadNotifications()
@@ -100,6 +106,43 @@ export function NotificationList({ initialNotifications = [], onUpdate }: Notifi
 
   const unreadCount = notifications.filter(n => !n.isRead).length
 
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (notifications.length === 0) return
+
+      switch (e.key) {
+        case 'ArrowDown':
+          e.preventDefault()
+          setSelectedIndex(prev => (prev < notifications.length - 1 ? prev + 1 : prev))
+          break
+        case 'ArrowUp':
+          e.preventDefault()
+          setSelectedIndex(prev => (prev > 0 ? prev - 1 : prev))
+          break
+        case 'Enter':
+          e.preventDefault()
+          if (selectedIndex >= 0 && selectedIndex < notifications.length) {
+            const notification = notifications[selectedIndex]
+            if (!notification.isRead) {
+              handleMarkAsRead(notification.id)
+            }
+          }
+          break
+        case 'Delete':
+        case 'Backspace':
+          e.preventDefault()
+          if (selectedIndex >= 0 && selectedIndex < notifications.length) {
+            handleDelete(notifications[selectedIndex].id)
+          }
+          break
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [notifications, selectedIndex])
+
   return (
     <div className="flex w-full flex-col">
       {/* Header */}
@@ -137,18 +180,26 @@ export function NotificationList({ initialNotifications = [], onUpdate }: Notifi
                 <Loader2 className="h-6 w-6 animate-spin" />
               </div>
             ) : notifications.length === 0 ? (
-              <div className="text-muted-foreground flex flex-col items-center justify-center py-8">
-                <p className="text-sm">No notifications</p>
+              <div className="text-muted-foreground flex flex-col items-center justify-center gap-2 py-12">
+                <Bell className="h-12 w-12 opacity-20" />
+                <p className="text-sm font-medium">No notifications</p>
+                <p className="text-xs">You're all caught up!</p>
               </div>
             ) : (
               <div className="space-y-2 p-4">
-                {notifications.map(notification => (
-                  <NotificationItem
+                {notifications.map((notification, index) => (
+                  <div
                     key={notification.id}
-                    notification={notification}
-                    onMarkAsRead={handleMarkAsRead}
-                    onDelete={handleDelete}
-                  />
+                    className="animate-in fade-in slide-in-from-left duration-200"
+                    style={{ animationDelay: `${index * 30}ms` }}
+                  >
+                    <NotificationItem
+                      notification={notification}
+                      onMarkAsRead={handleMarkAsRead}
+                      onDelete={handleDelete}
+                      isSelected={index === selectedIndex}
+                    />
+                  </div>
                 ))}
               </div>
             )}
