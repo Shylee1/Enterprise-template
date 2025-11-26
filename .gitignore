@@ -51,7 +51,7 @@ prisma/dev.db
 prisma/dev.db-journal
 
 # IDE
-.vscode/
+# .vscode/ - Now tracked for shared workspace configuration
 .idea/
 *.swp
 *.swo
