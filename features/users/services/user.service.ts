@@ -8,6 +8,7 @@ import {
   updateAuditData,
 } from '@/lib/utils/prisma-helpers'
 import { getCurrentUser } from '@/features/auth/utils'
+import { sendWelcomeEmail } from '@/lib/email'
 import type {
   UserListItem,
   UserDetail,
@@ -268,6 +269,18 @@ export async function createUser(
         },
       },
     })
+
+    // Send welcome email (non-blocking - don't fail user creation if email fails)
+    if (user.profile) {
+      sendWelcomeEmail({
+        to: user.email,
+        userName: user.profile.fullName,
+        userEmail: user.email,
+      }).catch(error => {
+        console.error('Failed to send welcome email:', error)
+        // Log but don't throw - email failure shouldn't block user creation
+      })
+    }
 
     return user as UserDetail
   } catch (error) {
